@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Volume Upper/Lower</title>
+<title>Full Body 4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -229,8 +229,8 @@ main{padding:16px 16px 24px;max-width:640px;margin:0 auto;display:flex;flex-dire
 <header class="top">
   <div class="brand">
     <div>
-      <p class="eyebrow">Back-friendly block · 3 × 16</p>
-      <h1>Volume <em>U/L</em></h1>
+      <p class="eyebrow">Full body · 4 days · focus split</p>
+      <h1>Full <em>Body</em></h1>
     </div>
     <span class="sync" id="sync" data-s="device"><i></i><span id="syncTxt">This device</span></span>
   </div>
@@ -261,63 +261,58 @@ main{padding:16px 16px 24px;max-width:640px;margin:0 auto;display:flex;flex-dire
 <script>
 /* ================= PROGRAM ================= */
 const WEEKS = 6;
-const DEFAULT_START = '2026-11-16';
+const DEFAULT_START = '2026-11-23';
 const ORDER = ['mon','tue','wed','thu','fri','sat','sun'];
 const LIFT = ['mon','tue','thu','sat'];
 
 const P = {
-  mon:{dow:'Mon', short:'L1', title:'Lower 1', focus:'Quads · adductors · lateral', mins:'40–45 min', blocks:[
-    {id:'A', ex:[{id:'goblet', name:'Goblet Squat', detail:'heels elevated', mode:'w', unit:'lb', inc:'c', note:'Upright torso, 2-second descent. Main lift, no superset.'}]},
+  mon:{dow:'Mon', short:'LEG', title:'Legs', focus:'Full body · legs emphasis', mins:'~45 min', blocks:[
+    {id:'A', ex:[{id:'goblet', name:'Goblet Squat', detail:'heels elevated', sets:4, target:8, hi:10, mode:'w', unit:'lb', inc:'c', note:'3-second descent, upright torso. Main lift.'}]},
     {id:'B', ex:[
-      {id:'cossack', name:'KB Cossack Squat + Rotation', per:'8/side', mode:'w', unit:'kg', note:'Sit into the hip, not the knee. Rotate away from the working leg.'},
-      {id:'pallof', name:'Pallof Press', per:'per side', mode:'w', unit:'lb', note:'Anti-rotation. Ribs down, press straight out, 1-second pause.'}]},
+      {id:'ss_rdl', name:'KB Split-Stance RDL', per:'per side', target:8, mode:'w', unit:'kg', note:'Hinge from the hip, spine neutral. Today’s only low-back loader.'},
+      {id:'smith_incline', name:'Smith Incline Bench', target:8, hi:10, mode:'w', unit:'lb', note:'Controlled descent, feet flat.'}]},
     {id:'C', ex:[
-      {id:'seated_curl', name:'Seated Leg Curl', mode:'w', unit:'lb', note:'Slow eccentric. Extra care for the right hamstring.'},
-      {id:'bent_calf', name:'Bent-Leg Calf Raise', mode:'w', unit:'lb', note:'Pause at the bottom stretch. Soleus focus.'}]},
+      {id:'ng_pulldown', name:'Neutral-Grip Lat Pulldown', target:10, mode:'w', unit:'lb', note:'Full stretch on top, elbows to ribs.'},
+      {id:'cable_crunch', name:'Cable Crunch', target:12, hi:15, mode:'w', unit:'lb', note:'Curl ribs toward hips. Don’t sit back into it.'}]},
     {id:'D', ex:[
-      {id:'adductor', name:'Adductor Machine', detail:'closing', hi:20, mode:'w', unit:'lb', note:'Slow on the way out. Knee stability and lateral push-off.'},
-      {id:'abductor', name:'Abductor Machine', detail:'opening', hi:20, mode:'w', unit:'lb', note:'Opposing muscle to D1, so they pair cleanly.'}]}
+      {id:'adductor', name:'Adductor Machine', target:15, mode:'w', unit:'lb', note:'Closing. Slow on the way out.'},
+      {id:'abductor', name:'Abductor Machine', target:15, mode:'w', unit:'lb', note:'Opening. Opposing muscle to D1.'}]}
   ]},
-  tue:{dow:'Tue', short:'U1', title:'Upper 1', focus:'Push-led · balanced pull', mins:'~55 min', blocks:[
-    {id:'A', ex:[{id:'smith_incline', name:'Smith Incline Bench', mode:'w', unit:'lb', inc:'c', note:'Controlled descent, feet flat, no big arch. Main lift.'}]},
-    {id:'B', ex:[
-      {id:'kb_press', name:'Half-Kneeling KB Press', per:'per side', mode:'w', unit:'kg', note:'Kneeling locks the pelvis, so the low back can’t arch.'},
-      {id:'sa_pulldown', name:'Half-Kneeling 1-Arm Lat Pulldown', per:'per side', mode:'w', unit:'lb', note:'Drive the elbow to the hip, full stretch on top.'}]},
+  tue:{dow:'Tue', short:'CHE', title:'Chest', focus:'Full body · chest emphasis', mins:'~45 min', blocks:[
+    {id:'A', ex:[{id:'db_bench', name:'DB Bench Press', sets:4, target:6, hi:8, mode:'w', unit:'lb', inc:'c', note:'Full stretch at the bottom. Main lift.'}]},
+    {id:'B', ex:[{id:'bb_row', name:'Barbell Row', target:6, hi:8, mode:'w', unit:'lb', inc:'c', note:'Brace hard, no low-back rounding. On its own, no superset.'}]},
     {id:'C', ex:[
-      {id:'cable_fly', name:'Cable Chest Fly', mode:'w', unit:'lb', note:'Own the stretch at the back.'},
-      {id:'rear_fly', name:'Rear Delt Cable Fly', mode:'w', unit:'lb', note:'Retract, don’t shrug.'}]},
+      {id:'rev_lunge', name:'KB Reverse Lunge + Rotation', per:'8/side', target:8, mode:'w', unit:'kg', note:'Step back, rotate over the front leg.'},
+      {id:'cable_fly', name:'Cable Chest Fly', target:12, hi:15, mode:'w', unit:'lb', note:'Own the stretch. Different movement from the bench.'}]},
     {id:'D', ex:[
-      {id:'oh_tri', name:'Cable Overhead Triceps', mode:'w', unit:'lb', note:'Staggered stance, ribs down. Long-head stretch.'},
-      {id:'preacher', name:'DB Preacher Curl', per:'per arm', mode:'w', unit:'lb', note:'Full stretch at the bottom.'}]},
-    {id:'E', ex:[
-      {id:'lat_raise', name:'Cable Lateral Raise', detail:'full ROM', per:'per arm', mode:'w', unit:'lb', note:'Short on time? Both arms at once.'},
-      {id:'oblique', name:'KB Kneeling Oblique Shift', per:'8/side', mode:'w', unit:'kg', note:'Slow shift. First thing to cut to 2 rounds if the session runs long.'}]}
+      {id:'bayesian', name:'Bayesian Curl', per:'per arm', target:10, hi:12, mode:'w', unit:'lb', note:'Step forward for the stretch.'},
+      {id:'sl_calf', name:'Single-Leg Calf Raise', per:'per side', target:12, mode:'w', unit:'lb', note:'1-second pause on top.'}]}
   ]},
   wed:{dow:'Wed', short:'VO2', title:'VO2 Max', focus:'4 × 4 intervals', mins:'~40 min', kind:'vo2'},
-  thu:{dow:'Thu', short:'L2', title:'Lower 2', focus:'Single-leg · posterior · core', mins:'40–45 min', blocks:[
-    {id:'A', ex:[{id:'rev_lunge', name:'KB Reverse Lunge + Rotation', per:'8/side', mode:'w', unit:'kg', inc:'c', note:'Step back, rotate over the front leg. Easier on the right knee than forward lunges.'}]},
+  thu:{dow:'Thu', short:'ARM', title:'Arms', focus:'Full body · arms emphasis · legs light', mins:'~45 min', blocks:[
+    {id:'A', ex:[{id:'dips', name:'Weighted Dips', sets:4, target:6, hi:8, mode:'bw', unit:'kg', inc:'c', note:'Upright torso for more triceps. Main lift.'}]},
     {id:'B', ex:[
-      {id:'roman', name:'Roman Chair', mode:'bw', unit:'lb', note:'Bodyweight only weeks 1–2, and only if pain-free. Add a plate from week 3.'},
-      {id:'copenhagen', name:'Copenhagen Plank', per:'per side', mode:'time', target:30, note:'Adductor stability, good for the knee.'}]},
+      {id:'chinup', name:'Weighted Chin-Ups', target:6, hi:8, mode:'bw', unit:'kg', inc:'c', note:'Underhand grip, full hang. Biceps + back.'},
+      {id:'stand_calf', name:'Standing Calf Raise', target:12, hi:15, mode:'w', unit:'lb', note:'Full range. Easy pairing for the chin-ups.'}]},
     {id:'C', ex:[
-      {id:'ball_curl', name:'Swiss Ball Leg Curl', mode:'reps', note:'Hips high, slow return. Right hamstring care.'},
-      {id:'cable_crunch', name:'Cable Crunch', mode:'w', unit:'lb', note:'Skip if loaded flexion bothers the back.'}]},
+      {id:'preacher', name:'DB Preacher Curl', per:'per arm', target:10, hi:12, mode:'w', unit:'lb', note:'Full stretch at the bottom.'},
+      {id:'oh_tri', name:'Cable Overhead Triceps', target:10, hi:12, mode:'w', unit:'lb', note:'Staggered stance, long-head stretch.'}]},
     {id:'D', ex:[
-      {id:'sl_calf', name:'Single-Leg Standing Calf Raise', per:'per side', mode:'w', unit:'lb', note:'Full range, 1-second pause on top.'},
-      {id:'band_walk', name:'Banded Lateral Walk', per:'steps/side', mode:'reps', note:'Glute med for court movement. Stay low.'}]}
+      {id:'lunge_hammer', name:'KB Lunge → Hammer Curl', per:'8/side', target:8, mode:'w', unit:'kg', note:'Light on the legs, tennis tomorrow.'},
+      {id:'lat_raise', name:'Cable Lateral Raise', detail:'full ROM', per:'per arm', target:12, hi:15, mode:'w', unit:'lb', note:'Slow, no swinging.'}]}
   ]},
   fri:{dow:'Fri', short:'TEN', title:'Tennis', focus:'Match play / training', mins:'60–120 min', kind:'tennis'},
-  sat:{dow:'Sat', short:'U2', title:'Upper 2', focus:'Pull-led · balanced push', mins:'40–45 min', blocks:[
-    {id:'A', ex:[{id:'pullup', name:'Pull-Ups', mode:'bw', unit:'kg', inc:'c', note:'Bodyweight to start. Add belt load once 3 × 16 is clean.'}]},
+  sat:{dow:'Sat', short:'BCK', title:'Back', focus:'Full body · back emphasis', mins:'~45 min', blocks:[
+    {id:'A', ex:[{id:'pullup', name:'Weighted Pull-Ups', sets:4, target:5, hi:6, mode:'bw', unit:'kg', inc:'c', note:'Full hang, chin over the bar. Main lift.'}]},
     {id:'B', ex:[
-      {id:'dips', name:'Dips', mode:'bw', unit:'kg', note:'Same rule: bodyweight first, then the belt.'},
-      {id:'cable_row', name:'Seated Cable Row', mode:'w', unit:'lb', note:'Tall chest, no leaning back.'}]},
+      {id:'kb_swing', name:'KB Swing', target:12, mode:'w', unit:'kg', note:'Hinge, don’t squat it. Snap the hips.'},
+      {id:'kb_press', name:'Half-Kneeling KB Press', per:'per side', target:8, hi:10, mode:'w', unit:'kg', note:'Rotate the arm through the press.'}]},
     {id:'C', ex:[
-      {id:'sa_pushdown', name:'Single-Arm Cable Pushdown', per:'per arm', mode:'w', unit:'lb', note:'Elbow pinned at your side.'},
-      {id:'bayesian', name:'Bayesian Curl', per:'per arm', mode:'w', unit:'lb', note:'Step forward for the stretch.'}]},
+      {id:'sa_row', name:'Half-Kneeling 1-Arm Cable Row', per:'per side', target:10, mode:'w', unit:'lb', note:'Drive the elbow back, slight rotation.'},
+      {id:'sl_curl', name:'Single-Leg Leg Curl', per:'per leg', target:10, hi:12, mode:'w', unit:'lb', note:'Slow eccentric. Right hamstring care.'}]},
     {id:'D', ex:[
-      {id:'face_pull', name:'Face Pull', mode:'w', unit:'lb', note:'Pull to the forehead, thumbs back.'},
-      {id:'knee_raise', name:'Hanging Knee Raise', mode:'reps', note:'Hanging decompresses the spine. No swing.'}]}
+      {id:'face_pull', name:'Face Pull', target:12, hi:15, mode:'w', unit:'lb', note:'Pull to the forehead, thumbs back.'},
+      {id:'bent_calf', name:'Bent-Leg Calf Raise', target:12, hi:15, mode:'w', unit:'lb', note:'Pause at the stretch.'}]}
   ]},
   sun:{dow:'Sun', short:'REC', title:'Recovery', focus:'Zone 2 + mobility', mins:'30–40 min', kind:'recovery'}
 };
@@ -340,7 +335,7 @@ LIFT.forEach(d=>P[d].blocks.forEach(b=>b.ex.forEach((e,i)=>{
 })));
 
 /* ================= STATE ================= */
-const LS_KEY='volume-ul-v1';
+const LS_KEY='fullbody4-v1';
 const S = {tab:'train', week:1, day:'mon'};
 let D = {meta:{start:DEFAULT_START, units:{}}, weeks:{}};
 for(let w=1;w<=WEEKS;w++) D.weeks[w]={logs:{},extra:{}};
@@ -457,18 +452,18 @@ function heroHTML(){
   const exCount=p.blocks?p.blocks.reduce((a,b)=>a+b.ex.length,0):0;
   return `<section class="hero" id="hero">
     <div><p class="eyebrow">Week ${S.week} · ${p.dow}</p><h2>${p.title}</h2><p class="focus">${p.focus}</p>
-      <div class="meta"><span class="pill">${p.mins}</span>${p.blocks?`<span class="pill ghost">${exCount} exercises</span><span class="pill ghost">3 × 16</span>`:''}</div></div>
+      <div class="meta"><span class="pill">${p.mins}</span>${p.blocks?`<span class="pill ghost">${exCount} exercises</span><span class="pill ghost">Full body</span>`:''}</div></div>
     <div class="ring" aria-label="${st.d} of ${st.t} done">${ringSVG(pct)}<div class="v"><div><b class="num">${st.d}/${st.t}</b><small>${p.blocks?'sets':'done'}</small></div></div></div>
   </section>`;
 }
 function phaseHTML(){
-  if(S.week<=2) return `<div class="phase"><b>Calibration</b><p>Leave 3–4 reps in the tank on every set. Find your loads; don’t chase them.</p></div>`;
-  return `<div class="phase build"><b>Build</b><p>Finish sets with about 2 in reserve. Hit 3 × 16 clean and the app suggests your next load: +5 lb on main lifts, +2.5 lb on accessories.</p></div>`;
+  if(S.week<=2) return `<div class="phase"><b>Calibration</b><p>Finish every set with 2–3 reps left. Find your loads; don’t chase them.</p></div>`;
+  return `<div class="phase build"><b>Build</b><p>Hit the top of the rep range on every set and the app suggests your next load: +5 lb on main lifts, +2.5 lb on accessories.</p></div>`;
 }
 function readyChip(ex){
   if(S.week<3) return '';
   const l=peekLog(S.week-1,ex); if(!l||!l.length) return '';
-  const tgt=ex.mode==='time'?ex.target:ex.target;
+  const tgt=ex.hi||ex.target;
   const ok=l.every(s=>s.d&&num(s.r)>=tgt); if(!ok) return '';
   if(!hasWeight(ex)) return `<span class="chip up">↑ Hit target: slow the tempo or add a pause</span>`;
   const top=topOf(l,'w')||0, u=unitOf(ex);
@@ -520,8 +515,8 @@ function cardHTML(ex){
 function liftHTML(){
   const p=P[S.day];
   const blocks=p.blocks.map(b=>{
-    const pair=b.ex.length>1, main=b.id==='A';
-    const head=`<div class="bhead"><span class="bl">${b.id}</span><span class="bt">${main?'Main lift':'Superset'}</span><span class="br">${main?'Rest 90 s':'Alternate · rest 60–75 s'}</span></div>`;
+    const pair=b.ex.length>1, main=!pair;
+    const head=`<div class="bhead"><span class="bl">${b.id}</span><span class="bt">${main?(b.id==='A'?'Main lift':'Standalone'):'Superset'}</span><span class="br">${main?'Rest 90 s':'Alternate · rest 60–75 s'}</span></div>`;
     const cards=b.ex.map(cardHTML).join('');
     return `<section class="block">${head}${pair?`<div class="pair">${cards}</div>`:cards}</section>`;
   }).join('');
@@ -536,15 +531,13 @@ function otherHTML(){
   const p=P[S.day], e=extra(S.week,S.day);
   let body='';
   if(p.kind==='vo2'){
-    const bike=S.week<=2;
-    body=`<div class="phase ${bike?'':'build'}"><b>${bike?'Bike':'Rower'}</b><p>${bike?'Do the intervals on the bike for weeks 1–2. The rowing catch puts loaded bending on your low back.':'Back on the rower if the back has been pain-free. Switch to the bike on any twinge.'}</p></div>
+    body=`<div class="phase"><b>Rower</b><p>4 min at ~80% max HR, 4 min easy. Keep the stroke long and the back braced.</p></div>
       <p class="label">Intervals</p><div class="list">${[0,1,2,3].map(i=>checkRow('i'+i,`Interval ${i+1}`,'4 min at ~80% max HR, then 4 min easy',`ROUND ${i+1} OF 4`,e['i'+i])).join('')}</div>`;
   }else if(p.kind==='tennis'){
-    body=`<div class="phase"><b>Back</b><p>Keep serves easy until the back is fully settled. Serves load it in extension and rotation.</p></div>
-      <div class="list">${checkRow('played','Played today','Fixed Friday session','SESSION',e.played)}</div>
+    body=`<div class="list">${checkRow('played','Played today','Fixed Friday session','SESSION',e.played)}</div>
       <p class="label">Intensity</p>
       <div class="seg" role="group" aria-label="Intensity">${['Light','Moderate','Hard'].map(x=>`<button type="button" data-act="intensity" data-v="${x}" aria-pressed="${e.intensity===x}">${x}</button>`).join('')}</div>
-      ${e.intensity==='Hard'?`<div class="phase build"><b>Saturday</b><p>Hard session logged. Tomorrow, drop Block D or cut supersets to 2 rounds. Keep the pull-ups.</p></div>`:''}`;
+      ${e.intensity==='Hard'?`<div class="phase build"><b>Saturday</b><p>Hard session logged. Tomorrow, drop Block D or cut supersets to 2 rounds. Never cut the pull-ups.</p></div>`:''}`;
   }else{
     body=`<p class="label">Blocks</p><div class="list">${RECOVERY.map(r=>checkRow(r.id,r.t,r.d,r.m,e[r.id])).join('')}</div>`;
   }
@@ -593,16 +586,15 @@ function renderProgress(){
   $('view').innerHTML=`<section class="hero"><div><p class="eyebrow">Progress</p><h2>Week ${w}</h2><p class="focus">Top set per week across the block. Orange dot = latest.</p></div></section>${tiles}${groups}`;
 }
 function renderSettings(){
-  $('view').innerHTML=`<section class="hero"><div><p class="eyebrow">The block</p><h2>Return to load</h2><p class="focus">Temporary volume block after the back strain. 4–6 weeks, then back to the main program.</p></div></section>
+  $('view').innerHTML=`<section class="hero"><div><p class="eyebrow">The block</p><h2>Full body × 4</h2><p class="focus">Every day hits everything. Each day gets extra volume for its focus: legs, chest, arms, back.</p></div></section>
   <div class="panel"><h3>Start date</h3><p>Sets which week opens by default. Week ${weekFromStart()} is the current week.</p>
     <input class="date" type="date" id="startDate" value="${D.meta.start}" aria-label="Program start date"></div>
   <div class="panel"><h3>How to run it</h3><ul>
-    <li><b>Weeks 1–2:</b> calibration. Leave 3–4 reps in reserve.</li>
-    <li><b>Week 3+:</b> once all 3 sets hit 16, add 5 lb on main lifts and 2.5 lb on accessories.</li>
-    <li>Pull-ups and dips start bodyweight. Add the belt once 3 × 16 is clean.</li>
-    <li>Wednesday intervals on the bike for weeks 1–2.</li>
-    <li>Hard tennis the day before? Cut accessories before main lifts.</li></ul></div>
-  <div class="panel"><h3>Off the menu for now</h3><p>Barbell squat, barbell row, trap bar, KB swings, Nordics, ab wheel and plyos. They come back after about 2 pain-free weeks. Stop and get checked if pain travels down the leg or you feel numbness.</p></div>
+    <li><b>~45 min:</b> rest 90 s after main lifts, 60 s between supersets.</li>
+    <li><b>Weeks 1–2:</b> calibration. Leave 2–3 reps in reserve.</li>
+    <li><b>Week 3+:</b> top of the rep range on every set → +5 lb main lifts, +2.5 lb accessories.</li>
+    <li>Dips, chin-ups and pull-ups: log only the added belt weight.</li>
+    <li>Hard tennis Friday? Cut Saturday’s D block first, never the pull-ups.</li></ul></div>
   <div class="panel"><h3>Saving</h3><p id="syncDetail">${syncDetail()}</p>
     <button type="button" class="btn danger" data-act="reset">Clear week ${S.week} logs</button></div>`;
 }
