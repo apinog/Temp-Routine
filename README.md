@@ -1,6 +1,5 @@
 # Temp-Routine
 
-4-day full body tracker (legs / chest / arms / back focus).
-
-- Current: https://apinog.github.io/Temp-Routine/
-- Previous 16-rep Upper/Lower: https://apinog.github.io/Temp-Routine/volume.html
+- Current, Full Body 16: https://apinog.github.io/Temp-Routine/
+- Full body focus (Nov): https://apinog.github.io/Temp-Routine/fullbody-focus.html
+- 16-rep Upper/Lower: https://apinog.github.io/Temp-Routine/volume.html
