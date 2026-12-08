@@ -116,6 +116,10 @@ main{padding:18px 16px calc(92px + env(safe-area-inset-bottom));max-width:620px;
 .rx .pres{font-family:var(--display);font-weight:800;font-size:17px;line-height:1}
 .rx .per{font-size:12px;font-weight:700;color:var(--muted)}
 .summary{font-size:12.5px;color:var(--done);font-weight:700}
+.chrow{display:flex;align-items:flex-start}
+.chrow .ch{flex:1;min-width:0}
+.dp{flex:none;margin:18px 14px 0 -4px;height:28px;padding:0 10px;border-radius:99px;border:1px dashed var(--line);font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.dp.on{border-style:solid;border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 .chev{flex:none;width:28px;height:28px;display:grid;place-items:center;color:var(--muted);transition:transform .25s}
 .collapsed .chev{transform:rotate(-90deg)}
 .cbody{padding:0 14px 12px}
@@ -225,7 +229,7 @@ main{padding:18px 16px calc(92px + env(safe-area-inset-bottom));max-width:620px;
 <body>
 <header class="top">
   <div class="brand">
-    <div class="mark"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#17171A"/><circle cx="256" cy="256" r="172" fill="none" stroke="#2A2A30" stroke-width="40"/><circle cx="256" cy="256" r="172" fill="none" stroke="#FF6A3D" stroke-width="40" stroke-linecap="round" stroke-dasharray="810 1081" transform="rotate(-90 256 256)"/><g fill="#F3F0EA"><rect x="150" y="240" width="212" height="32" rx="10"/><rect x="166" y="190" width="36" height="132" rx="12"/><rect x="126" y="212" width="32" height="88" rx="11"/><rect x="310" y="190" width="36" height="132" rx="12"/><rect x="354" y="212" width="32" height="88" rx="11"/></g></svg><div><h1>Full Body <b>16</b></h1><span class="sub" id="subline">4 days · 16 reps · v7</span></div></div>
+    <div class="mark"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#17171A"/><circle cx="256" cy="256" r="172" fill="none" stroke="#2A2A30" stroke-width="40"/><circle cx="256" cy="256" r="172" fill="none" stroke="#FF6A3D" stroke-width="40" stroke-linecap="round" stroke-dasharray="810 1081" transform="rotate(-90 256 256)"/><g fill="#F3F0EA"><rect x="150" y="240" width="212" height="32" rx="10"/><rect x="166" y="190" width="36" height="132" rx="12"/><rect x="126" y="212" width="32" height="88" rx="11"/><rect x="310" y="190" width="36" height="132" rx="12"/><rect x="354" y="212" width="32" height="88" rx="11"/></g></svg><div><h1>Full Body <b>16</b></h1><span class="sub" id="subline">4 days · 16 reps · v8</span></div></div>
     <span class="sync" id="sync" data-s="device"><i></i><span id="syncTxt">On this phone</span></span>
   </div>
   <div class="weeks" id="weeks" role="group" aria-label="Week"></div>
@@ -258,21 +262,21 @@ const P = {
       {id:'bounds', name:'Lateral Bounds', per:'per side', mode:'reps', target:6, noProg:true, note:'Stick the landing.'}]},
     {id:'B', ex:[{id:'kb_swing', name:'Heavy KB Swing', mode:'w', unit:'kg', inc:'c', note:'Snap the hips. Hinge, don’t squat it.'}]},
     {id:'C', ex:[
-      {id:'chinup', name:'Weighted Chin-Ups', mode:'bw', unit:'kg', inc:'c', note:'Leave weight empty for bodyweight. Add the belt once all 3 sets hit 16.'},
+      {id:'chinup', name:'Weighted Chin-Ups', mode:'bw', unit:'lb', inc:'c', note:'Leave weight empty for bodyweight. Add the belt once all 3 sets hit 16.'},
       {id:'sl_wallsit', name:'Single-Leg Wall Sit', per:'per side', mode:'time', target:35, noProg:true, note:'Active rest between chin-up sets.'}]},
     {id:'D', ex:[{id:'gravedigger', name:'Gravedigger', per:'8/side', mode:'w', unit:'lb', inc:'c', note:'Sumo squat, clean to alternating shoulders.'}]},
     {id:'E', ex:[
-      {id:'lat_raise', name:'Cable Lateral Raise', per:'per arm', mode:'w', unit:'lb', note:'Full ROM, slow, no swinging.'},
+      {id:'lat_raise', pulley:true, name:'Cable Lateral Raise', per:'per arm', mode:'w', unit:'lb', note:'Full ROM, slow, no swinging.'},
       {id:'ab_wheel', name:'Ab Wheel Rollout', mode:'reps', note:'Ribs down, don’t let the low back sag.'}]}
   ]},
   tue:{dow:'Tue', num:'02', title:'KB Complexes & Push', focus:'DB bench anchor, landmine, dips and the KB arm flow', mins:'~45 min', blocks:[
     {id:'A', ex:[{id:'db_bench', name:'DB Bench Press', mode:'w', unit:'lb', inc:'c', note:'Anchor lift. Full stretch at the bottom.'}]},
     {id:'B', ex:[{id:'landmine_sq_press', name:'Landmine Squat → Press', detail:'heels elevated', mode:'w', unit:'lb', inc:'c', note:'Squat, stand, press overhead in one rep.'}]},
     {id:'C', ex:[
-      {id:'cable_row', name:'Seated Cable Row', mode:'w', unit:'lb', note:'Tall chest, no leaning back.'},
-      {id:'cable_crunch', name:'Cable Crunch', detail:'rope', mode:'w', unit:'lb', note:'Kneel, rope by the head, curl ribs to hips.'}]},
+      {id:'cable_row', pulley:true, name:'Seated Cable Row', mode:'w', unit:'lb', note:'Tall chest, no leaning back.'},
+      {id:'cable_crunch', pulley:true, name:'Cable Crunch', detail:'rope', mode:'w', unit:'lb', note:'Kneel, rope by the head, curl ribs to hips.'}]},
     {id:'D', ex:[
-      {id:'dips', name:'Weighted Dips', mode:'bw', unit:'kg', inc:'c', note:'Empty weight = bodyweight. Belt once 3 × 16 is clean.'},
+      {id:'dips', name:'Weighted Dips', mode:'bw', unit:'lb', inc:'c', note:'Empty weight = bodyweight. Belt once 3 × 16 is clean.'},
       {id:'lunge_hold', name:'Single-Leg Lunge Hold on Toes', per:'per side', mode:'time', target:35, noProg:true, note:'Legs work while the push recovers.'}]},
     {id:'E', ex:[
       {id:'kb_flow', name:'KB Curl → Front Press → OH Tricep', per:'8/side', mode:'w', unit:'kg', note:'One continuous movement per rep.'},
@@ -291,20 +295,20 @@ const P = {
       {id:'hanging_lr', name:'Hanging Leg Raise', mode:'reps', note:'Full range, control the way down.'},
       {id:'seated_curl', name:'Seated Leg Curl', mode:'w', unit:'lb', note:'Slow eccentric.'}]},
     {id:'E', ex:[
-      {id:'bayesian', name:'Bayesian Curl', per:'per arm', mode:'w', unit:'lb', note:'Step forward for the stretch.'},
-      {id:'oh_tri', name:'Cable Overhead Triceps', mode:'w', unit:'lb', note:'Staggered stance, long-head stretch.'}]}
+      {id:'bayesian', pulley:true, name:'Bayesian Curl', per:'per arm', mode:'w', unit:'lb', note:'Step forward for the stretch.'},
+      {id:'oh_tri', pulley:true, name:'Cable Overhead Triceps', mode:'w', unit:'lb', note:'Staggered stance, long-head stretch.'}]}
   ]},
   fri:{dow:'Fri', num:'05', title:'Tennis', focus:'Match play or training', mins:'60–120 min', kind:'tennis'},
   sat:{dow:'Sat', num:'06', title:'Pull, KB & Rotational', focus:'Pull-ups anchor, goblet squat, fly and rotational press', mins:'~45 min', blocks:[
     {id:'A', ex:[
-      {id:'pullup', name:'Weighted Pull-Ups', mode:'bw', unit:'kg', inc:'c', note:'Full hang, chin over the bar. Empty weight = bodyweight; belt once you own 16.'},
+      {id:'pullup', name:'Weighted Pull-Ups', mode:'bw', unit:'lb', inc:'c', note:'Full hang, chin over the bar. Empty weight = bodyweight; belt once you own 16.'},
       {id:'wallsit_ankle', name:'Wall Sit + Ankle Raise', mode:'time', target:40, noProg:true, note:'Active rest between pull-up sets.'}]},
     {id:'B', ex:[{id:'goblet', name:'Goblet Squat', detail:'heels elevated', mode:'w', unit:'lb', inc:'c', note:'3-second descent, upright torso.'}]},
     {id:'C', ex:[
-      {id:'cable_fly', name:'Cable Chest Fly', mode:'w', unit:'lb', note:'Own the stretch.'},
-      {id:'face_pull', name:'Face Pull', mode:'w', unit:'lb', note:'Pull to the forehead, thumbs back.'}]},
+      {id:'cable_fly', pulley:true, name:'Cable Chest Fly', mode:'w', unit:'lb', note:'Own the stretch.'},
+      {id:'face_pull', pulley:true, name:'Face Pull', mode:'w', unit:'lb', note:'Pull to the forehead, thumbs back.'}]},
     {id:'D', ex:[
-      {id:'sl_rdl', name:'Single-Leg RDL', per:'8/side', mode:'w', unit:'kg', note:'3-second lowering on the right leg. Hips square.'},
+      {id:'sl_rdl', name:'Single-Leg RDL', per:'8/side', mode:'w', unit:'lb', note:'3-second lowering on the right leg. Hips square.'},
       {id:'landmine_rot', name:'Landmine Rotational Press', per:'8/side', mode:'w', unit:'lb', note:'Drive from the hip. Serve carry-over.'}]},
     {id:'E', ex:[{id:'calf', name:'Calf Raise', detail:'weighted', mode:'w', unit:'lb', note:'Pause at the stretch and at the top.'}]}
   ]},
@@ -342,6 +346,7 @@ const hasW=ex=>ex.mode==='w'||ex.mode==='bw';
 function getLog(w,ex){ const L=D.weeks[w].logs; L[ex.day]=L[ex.day]||{};
   if(!L[ex.day][ex.id]) L[ex.day][ex.id]=Array.from({length:ex.sets},()=>({w:'',r:'',d:false})); return L[ex.day][ex.id]; }
 function peek(w,ex){ if(w<1||w>WEEKS) return null; const L=D.weeks[w].logs[ex.day]; return L&&L[ex.id]||null; }
+function dpOn(w,id){ return !!(D.weeks[w].dp&&D.weeks[w].dp[id]); }
 function extra(w,d){ const E=D.weeks[w].extra; E[d]=E[d]||{}; return E[d]; }
 function dayStats(w,d){ const p=P[d];
   if(p.blocks){ let t=0,n=0; p.blocks.forEach(b=>b.ex.forEach(ex=>{ const l=peek(w,ex); t+=l?l.length:ex.sets; if(l) n+=l.filter(s=>s.d).length; })); return {t,d:n}; }
@@ -379,7 +384,7 @@ async function initSync(had){
     const mine=snap.docs.filter(d=>d.id.startsWith('fb16_'));
     if(!mine.length){ if(had) for(const id of ['meta',...Array.from({length:WEEKS},(_,i)=>'w'+(i+1))]) await flush(id); }
     else{ mine.forEach(d=>{ const b=d.data(), id=d.id.slice(5); if(!b) return; if(id==='meta') D.meta=Object.assign({start:DEFAULT_START,units:{}},b);
-      else if(/^w\d+$/.test(id)){ const w=+id.slice(1); if(w>=1&&w<=WEEKS) D.weeks[w]={logs:b.logs||{},extra:b.extra||{}}; } });
+      else if(/^w\d+$/.test(id)){ const w=+id.slice(1); if(w>=1&&w<=WEEKS) D.weeks[w]={logs:b.logs||{},extra:b.extra||{},dp:b.dp||{}}; } });
       localSave(); if(!document.activeElement||document.activeElement.tagName!=='INPUT'){ S.week=weekFromStart(); renderAll(); } }
     setStatus('synced');
   }catch(e){ Sync.db=null; setStatus('device'); } }
@@ -431,11 +436,11 @@ function cardHTML(ex){
       <button type="button" class="fat ${s.f?'has':''}" data-act="fat" data-ex="${ex.id}" data-i="${i}" aria-label="Set ${i+1} effort: ${s.f||'none'}">${s.f||'+'}</button>
       <button type="button" class="chk" data-act="check" data-ex="${ex.id}" data-i="${i}" aria-pressed="${s.d}" aria-label="Set ${i+1} ${s.d?'done':'not done'}">${CHECK}</button></div>`; }).join('');
   return `<article class="card ${complete?'complete':''} ${collapsed?'collapsed':''}" id="card-${ex.id}">
-    <button type="button" class="ch" data-act="toggle" data-ex="${ex.id}" aria-expanded="${!collapsed}">
+    <div class="chrow"><button type="button" class="ch" data-act="toggle" data-ex="${ex.id}" aria-expanded="${!collapsed}">
       <span class="tag">${ex.tag}</span>
       <span class="ct"><span class="nm">${ex.name}${ex.detail?` <small>· ${ex.detail}</small>`:''}</span>
         <span class="rx"><span class="pres">${pres(ex)}</span>${ex.per?`<span class="per">${ex.per}</span>`:''}</span>${collapsed?summary:''}</span>
-      <span class="chev">${CHEV}</span></button>
+      <span class="chev">${CHEV}</span></button>${ex.pulley?`<button type="button" class="dp ${dpOn(S.week,ex.id)?'on':''}" data-act="dp" data-ex="${ex.id}" aria-pressed="${dpOn(S.week,ex.id)}" aria-label="Double pulley">dp</button>`:''}</div>
     <div class="cbody">
       <p class="note">${ex.note}</p>${chips?`<div class="chips">${chips}</div>`:''}
       <div class="sets"><div class="sr h ${hw?'':'one'}"><span>Set</span>${hw?'<span>Weight</span>':''}<span>${repLbl}</span><span style="text-align:center">Feel</span><span>Done</span></div>${rows}</div>
@@ -489,6 +494,7 @@ function renderSettings(){ $('view').innerHTML=`<section class="hero"><span clas
     <li><b>Week 3+:</b> all 3 sets at 16 → +5 lb anchors, +2.5 lb accessories.</li>
     <li>Chin-ups, pull-ups, dips: bodyweight to 16, then add the belt. Log only the added weight.</li>
     <li>Rest about 90 s on standalone lifts, 60 s after each superset pair.</li>
+    <li><b>dp</b> on cable exercises marks the week you used the double pulley.</li>
     <li>Tap the + next to a set to mark how it felt: 💀 hard, ☠️ brutal.</li>
     <li>Halo and oblique shift live on Sunday as mobility.</li></ul></div>
   <div class="panel"><h3>Saving</h3><p>${Sync.db?'Synced to your Claude account.':'Logs are saved on this phone. Use the same phone and browser each session.'}</p>
@@ -513,7 +519,7 @@ $('sheet').addEventListener('click',e=>{ if(e.target.id==='sheet') $('sheet').hi
   $('sheet').hidden=true; });
 function sessionText(){ const p=P[S.day], L=[`${p.title} · Week ${S.week}`];
   p.blocks.forEach(b=>b.ex.forEach(ex=>{ const l=peek(S.week,ex); if(!l||!l.some(s=>s.d)) return;
-    L.push(`${ex.tag} ${ex.name}: ${l.filter(s=>s.d).map(s=>(hasW(ex)?`${s.w||(ex.mode==='bw'?'BW':'0')}×${s.r}`:`${s.r}${ex.mode==='time'?'s':''}`)+(s.f?' '+s.f:'')).join(', ')}${hasW(ex)?' '+unitOf(ex):''}`); }));
+    L.push(`${ex.tag} ${ex.name}${ex.pulley&&dpOn(S.week,ex.id)?' (dp)':''}: ${l.filter(s=>s.d).map(s=>(hasW(ex)?`${s.w||(ex.mode==='bw'?'BW':'0')}×${s.r}`:`${s.r}${ex.mode==='time'?'s':''}`)+(s.f?' '+s.f:'')).join(', ')}${hasW(ex)?' '+unitOf(ex):''}`); }));
   return L.join('\n'); }
 
 /* ================= EVENTS ================= */
@@ -521,7 +527,7 @@ $('weeks').addEventListener('click',e=>{ const b=e.target.closest('[data-week]')
 $('days').addEventListener('click',e=>{ const b=e.target.closest('[data-day]'); if(!b) return; S.day=b.dataset.day; S.tab='train'; renderAll(); window.scrollTo({top:0,behavior:'smooth'}); });
 $('tabbar').addEventListener('click',e=>{ const b=e.target.closest('[data-tab]'); if(!b) return; S.tab=b.dataset.tab; renderAll(); window.scrollTo({top:0}); });
 const view=$('view');
-['pointerdown','mousedown'].forEach(t=>view.addEventListener(t,e=>{ if(e.target.closest('.chk,.fat,.unit button,.lnk')) e.preventDefault(); }));
+['pointerdown','mousedown'].forEach(t=>view.addEventListener(t,e=>{ if(e.target.closest('.chk,.fat,.dp,.unit button,.lnk')) e.preventDefault(); }));
 view.addEventListener('input',e=>{ const t=e.target; if(!t.dataset.f) return; getLog(S.week,EX[t.dataset.ex])[+t.dataset.i][t.dataset.f]=t.value.trim(); persist('w'+S.week); });
 view.addEventListener('change',e=>{ if(e.target.id==='startDate'&&e.target.value){ D.meta.start=e.target.value; persist('meta'); S.week=weekFromStart(); renderAll(); toast('Start date saved'); } });
 view.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.dataset.f){ e.preventDefault(); const ins=[...view.querySelectorAll('input[data-f]')], i=ins.indexOf(e.target); ins[i+1]?ins[i+1].focus():e.target.blur(); } });
@@ -540,6 +546,8 @@ view.addEventListener('click',e=>{ const a=e.target.closest('[data-act]'); if(!a
     updateHero(); }
   else if(act==='fat'){ const s=getLog(S.week,ex)[+a.dataset.i]; s.f = !s.f ? '💀' : s.f==='💀' ? '☠️' : ''; buzz(10); persist('w'+S.week);
     a.textContent=s.f||'+'; a.classList.toggle('has',!!s.f); a.setAttribute('aria-label',`Set ${+a.dataset.i+1} effort: ${s.f||'none'}`); }
+  else if(act==='dp'){ const W=D.weeks[S.week]; W.dp=W.dp||{}; W.dp[ex.id]=!W.dp[ex.id]; if(!W.dp[ex.id]) delete W.dp[ex.id]; buzz(10); persist('w'+S.week);
+    a.classList.toggle('on',dpOn(S.week,ex.id)); a.setAttribute('aria-pressed',dpOn(S.week,ex.id)); }
   else if(act==='unit'){ const to=a.dataset.u, from=unitOf(ex); if(to===from) return; const f=to==='kg'?0.45359237:2.20462262;
     for(let w=1;w<=WEEKS;w++){ const l=peek(w,ex); if(!l) continue; let ch=false; l.forEach(s=>{ if(s.w!==''&&isFinite(parseFloat(s.w))){ s.w=String(Math.round(num(s.w)*f*2)/2); ch=true; } }); if(ch) persist('w'+w); }
     D.meta.units[ex.id]=to; persist('meta'); refreshBlock(ex); }
