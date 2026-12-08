@@ -38,6 +38,7 @@ html{min-height:100%}
 body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
+button,input,label{touch-action:manipulation}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
 .disp{font-family:var(--display);font-variant-numeric:tabular-nums;letter-spacing:.01em}
 
@@ -224,7 +225,7 @@ main{padding:18px 16px calc(92px + env(safe-area-inset-bottom));max-width:620px;
 <body>
 <header class="top">
   <div class="brand">
-    <div class="mark"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#17171A"/><circle cx="256" cy="256" r="172" fill="none" stroke="#2A2A30" stroke-width="40"/><circle cx="256" cy="256" r="172" fill="none" stroke="#FF6A3D" stroke-width="40" stroke-linecap="round" stroke-dasharray="810 1081" transform="rotate(-90 256 256)"/><g fill="#F3F0EA"><rect x="150" y="240" width="212" height="32" rx="10"/><rect x="166" y="190" width="36" height="132" rx="12"/><rect x="126" y="212" width="32" height="88" rx="11"/><rect x="310" y="190" width="36" height="132" rx="12"/><rect x="354" y="212" width="32" height="88" rx="11"/></g></svg><div><h1>Full Body <b>16</b></h1><span class="sub" id="subline">4 days · 16 reps · v6</span></div></div>
+    <div class="mark"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#17171A"/><circle cx="256" cy="256" r="172" fill="none" stroke="#2A2A30" stroke-width="40"/><circle cx="256" cy="256" r="172" fill="none" stroke="#FF6A3D" stroke-width="40" stroke-linecap="round" stroke-dasharray="810 1081" transform="rotate(-90 256 256)"/><g fill="#F3F0EA"><rect x="150" y="240" width="212" height="32" rx="10"/><rect x="166" y="190" width="36" height="132" rx="12"/><rect x="126" y="212" width="32" height="88" rx="11"/><rect x="310" y="190" width="36" height="132" rx="12"/><rect x="354" y="212" width="32" height="88" rx="11"/></g></svg><div><h1>Full Body <b>16</b></h1><span class="sub" id="subline">4 days · 16 reps · v7</span></div></div>
     <span class="sync" id="sync" data-s="device"><i></i><span id="syncTxt">On this phone</span></span>
   </div>
   <div class="weeks" id="weeks" role="group" aria-label="Week"></div>
@@ -328,7 +329,7 @@ LIFT.forEach(d=>P[d].blocks.forEach(b=>b.ex.forEach((e,i)=>{
 
 /* ================= STATE ================= */
 const LS_KEY='fullbody16-v1';
-const S={tab:'train',week:1,day:'mon',open:{}};
+const S={tab:'train',week:1,day:'mon',fold:{}};
 let D={meta:{start:DEFAULT_START,units:{}},weeks:{}};
 for(let w=1;w<=WEEKS;w++) D.weeks[w]={logs:{},extra:{}};
 function localLoad(){ try{ const o=JSON.parse(localStorage.getItem(LS_KEY)||'null'); if(!o) return false;
@@ -416,11 +417,12 @@ function cardHTML(ex){
   const log=getLog(S.week,ex), prev=peek(S.week-1,ex), u=unitOf(ex), hw=hasW(ex), best=bestBefore(ex,S.week);
   const prIdx=log.map((s,i)=>s.d&&best>0&&num(s.w)>best?i:-1).filter(i=>i>=0);
   const complete=log.every(s=>s.d);
-  const collapsed = complete && !S.open[S.week+ex.id];
+  const fk=S.week+ex.id, collapsed = fk in S.fold ? S.fold[fk] : complete;
   const repLbl=ex.mode==='time'?'Sec':'Reps', wLbl=ex.mode==='bw'?'+'+u:u;
   let last=''; if(prev&&prev.some(s=>s.d)){ const tw=topOf(prev); last=`<span class="chip last">Last wk${hw&&tw?` · ${fmt(tw)} ${u}`:''} × ${prev.filter(s=>s.d).map(s=>(s.r||'–')+(s.f||'')).join('·')}</span>`; }
   const chips=[prIdx.length?'<span class="chip pr">PR</span>':'',readyChip(ex),last].join('');
-  const summary = complete ? `<div class="summary">✓ ${log.map(s=>(hw&&s.w?s.w+'×':'')+(s.r||'–')+(s.f?' '+s.f:'')).join('  ')}${hw?' '+u:''}${ex.mode==='time'?' s':''}</div>` : '';
+  const doneN=log.filter(s=>s.d).length;
+  const summary = complete ? `<div class="summary">✓ ${log.map(s=>(hw&&s.w?s.w+'×':'')+(s.r||'–')+(s.f?' '+s.f:'')).join('  ')}${hw?' '+u:''}${ex.mode==='time'?' s':''}</div>` : `<div class="summary" style="color:var(--muted)">${doneN}/${log.length} sets done</div>`;
   const rows=log.map((s,i)=>{ const ps=prev&&prev[i];
     const wph=ps&&ps.w!==''?ps.w:(ex.mode==='bw'?'BW':'0'), rph=ps&&ps.r!==''?ps.r:ex.target;
     return `<div class="sr ${hw?'':'one'} ${s.d?'done':''}"><span class="sn">${prIdx.includes(i)?'<span class="prt">PR</span>':''}${i+1}</span>
@@ -494,7 +496,12 @@ function renderSettings(){ $('view').innerHTML=`<section class="hero"><span clas
 function renderAll(){ document.querySelectorAll('#tabbar button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===S.tab));
   renderWeeks(); renderDays(); if(S.tab==='train') renderTrain(); else if(S.tab==='progress') renderProgress(); else renderSettings(); }
 function swap(id,html){ const el=$(id); if(!el) return; const t=document.createElement('div'); t.innerHTML=html; el.replaceWith(t.firstElementChild); }
-function refreshBlock(ex){ const b=P[ex.day].blocks.find(x=>x.id===ex.block); swap('blk-'+b.id,blockHTML(b)); swap('hero',heroHTML()); renderDays(); }
+function keepPos(anchorSel,fn){ const el=document.querySelector(anchorSel), top=el?el.getBoundingClientRect().top:null; fn();
+  if(top==null) return; const n=document.querySelector(anchorSel); if(!n) return; const d=n.getBoundingClientRect().top-top; if(Math.abs(d)>0.5) window.scrollBy(0,d); }
+function blurIn(sel){ const a=document.activeElement, c=document.querySelector(sel); if(a&&c&&c.contains(a)) a.blur(); }
+function updateHero(){ swap('hero',heroHTML()); renderDays(); }
+function refreshBlock(ex){ const b=P[ex.day].blocks.find(x=>x.id===ex.block); blurIn('#blk-'+b.id);
+  keepPos('#card-'+ex.id,()=>{ swap('blk-'+b.id,blockHTML(b)); updateHero(); }); }
 
 function buzz(p){ try{ navigator.vibrate&&navigator.vibrate(p); }catch(e){} }
 
@@ -514,16 +521,23 @@ $('weeks').addEventListener('click',e=>{ const b=e.target.closest('[data-week]')
 $('days').addEventListener('click',e=>{ const b=e.target.closest('[data-day]'); if(!b) return; S.day=b.dataset.day; S.tab='train'; renderAll(); window.scrollTo({top:0,behavior:'smooth'}); });
 $('tabbar').addEventListener('click',e=>{ const b=e.target.closest('[data-tab]'); if(!b) return; S.tab=b.dataset.tab; renderAll(); window.scrollTo({top:0}); });
 const view=$('view');
+['pointerdown','mousedown'].forEach(t=>view.addEventListener(t,e=>{ if(e.target.closest('.chk,.fat,.unit button,.lnk')) e.preventDefault(); }));
 view.addEventListener('input',e=>{ const t=e.target; if(!t.dataset.f) return; getLog(S.week,EX[t.dataset.ex])[+t.dataset.i][t.dataset.f]=t.value.trim(); persist('w'+S.week); });
 view.addEventListener('change',e=>{ if(e.target.id==='startDate'&&e.target.value){ D.meta.start=e.target.value; persist('meta'); S.week=weekFromStart(); renderAll(); toast('Start date saved'); } });
 view.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.dataset.f){ e.preventDefault(); const ins=[...view.querySelectorAll('input[data-f]')], i=ins.indexOf(e.target); ins[i+1]?ins[i+1].focus():e.target.blur(); } });
 view.addEventListener('click',e=>{ const a=e.target.closest('[data-act]'); if(!a) return; const act=a.dataset.act, ex=a.dataset.ex&&EX[a.dataset.ex];
-  if(act==='toggle'){ const k=S.week+ex.id, card=$('card-'+ex.id); if(!card.classList.contains('complete')) return; S.open[k]=!S.open[k]; refreshBlock(ex); }
+  if(act==='toggle'){ const k=S.week+ex.id, card=$('card-'+ex.id); S.fold[k]=!card.classList.contains('collapsed'); refreshBlock(ex); }
   else if(act==='check'){ const log=getLog(S.week,ex), i=+a.dataset.i, s=log[i], prev=peek(S.week-1,ex), ps=prev&&prev[i]; s.d=!s.d;
     if(s.d){ if(hasW(ex)&&s.w===''){ if(i>0&&log[i-1].w!=='') s.w=log[i-1].w; else if(ps&&ps.w!=='') s.w=ps.w; } if(s.r==='') s.r=String(ps&&ps.r!==''?ps.r:ex.target); buzz(18);
       const best=bestBefore(ex,S.week); if(best>0&&num(s.w)>best) toast(`PR · ${ex.name} ${fmt(num(s.w))} ${unitOf(ex)}`);
-      if(log.every(x=>x.d)) S.open[S.week+ex.id]=false; }
-    persist('w'+S.week); refreshBlock(ex); }
+    }
+    persist('w'+S.week);
+    const card=$('card-'+ex.id), wasComplete=card.classList.contains('complete'), nowComplete=log.every(x=>x.d);
+    if(wasComplete!==nowComplete){ delete S.fold[S.week+ex.id]; refreshBlock(ex); return; }
+    const row=a.closest('.sr'); row.classList.toggle('done',s.d); a.setAttribute('aria-pressed',s.d); a.setAttribute('aria-label',`Set ${i+1} ${s.d?'done':'not done'}`);
+    const wi=$(`w-${ex.id}-${i}`), ri=$(`r-${ex.id}-${i}`); if(wi&&wi.value!==s.w) wi.value=s.w; if(ri&&ri.value!==s.r) ri.value=s.r;
+    const best=bestBefore(ex,S.week), sn=row.querySelector('.sn'); sn.innerHTML=(s.d&&best>0&&num(s.w)>best?'<span class="prt">PR</span>':'')+(i+1);
+    updateHero(); }
   else if(act==='fat'){ const s=getLog(S.week,ex)[+a.dataset.i]; s.f = !s.f ? '💀' : s.f==='💀' ? '☠️' : ''; buzz(10); persist('w'+S.week);
     a.textContent=s.f||'+'; a.classList.toggle('has',!!s.f); a.setAttribute('aria-label',`Set ${+a.dataset.i+1} effort: ${s.f||'none'}`); }
   else if(act==='unit'){ const to=a.dataset.u, from=unitOf(ex); if(to===from) return; const f=to==='kg'?0.45359237:2.20462262;
@@ -531,8 +545,8 @@ view.addEventListener('click',e=>{ const a=e.target.closest('[data-act]'); if(!a
     D.meta.units[ex.id]=to; persist('meta'); refreshBlock(ex); }
   else if(act==='add'){ const l=getLog(S.week,ex), last=l[l.length-1]; l.push({w:last?last.w:'',r:'',d:false}); persist('w'+S.week); refreshBlock(ex); }
   else if(act==='remove'){ const l=getLog(S.week,ex); if(l.length>1){ l.pop(); persist('w'+S.week); refreshBlock(ex); } }
-  else if(act==='xcheck'){ const x=extra(S.week,S.day); x[a.dataset.k]=!x[a.dataset.k]; buzz(18); persist('w'+S.week); renderTrain(); renderDays(); }
-  else if(act==='intensity'){ const x=extra(S.week,S.day); x.intensity=x.intensity===a.dataset.v?'':a.dataset.v; persist('w'+S.week); renderTrain(); }
+  else if(act==='xcheck'){ const k=a.dataset.k, x=extra(S.week,S.day); x[k]=!x[k]; buzz(18); persist('w'+S.week); keepPos(`[data-k="${k}"]`,()=>{ renderTrain(); renderDays(); }); }
+  else if(act==='intensity'){ const v=a.dataset.v, x=extra(S.week,S.day); x.intensity=x.intensity===v?'':v; persist('w'+S.week); keepPos(`[data-v="${v}"]`,renderTrain); }
   else if(act==='copy'){ try{ navigator.clipboard.writeText(sessionText()).then(()=>toast('Session copied'),()=>toast('Copy blocked here')); }catch(err){ toast('Copy blocked here'); } }
   else if(act==='finish'){ const st=dayStats(S.week,S.day); 
     sheet(`<h3>${st.d===st.t?'Session done':'Wrap it up?'}</h3><p>${st.d} of ${st.t} sets logged for ${P[S.day].title}, week ${S.week}.${st.d<st.t?' Open sets stay open if you come back.':' Next week builds on these numbers.'}</p><div class="actions"><button type="button" class="btn" data-sheet="x">Keep going</button><button type="button" class="btn primary" data-sheet="x">Done</button></div>`); }
