@@ -187,18 +187,6 @@ main{padding:18px 16px 28px;max-width:620px;margin:0 auto;display:flex;flex-dire
 .panel ul{margin:0;padding-left:18px;font-size:13.5px;color:#C4C0B9;display:grid;gap:5px}
 .date{height:48px;border-radius:13px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-weight:700;width:100%}
 
-.timer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));z-index:30;width:min(440px,calc(100% - 32px));
-  display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:22px;background:rgba(31,31,35,.97);border:1px solid var(--line);
-  box-shadow:0 20px 44px rgba(0,0,0,.55);animation:rise .25s ease-out}
-.timer[hidden]{display:none}
-.tr{position:relative;width:54px;height:54px}
-.tr svg{transform:rotate(-90deg)}
-.tr b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:21px;font-weight:800}
-.tl small{display:block;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
-.tl span{font-weight:800;font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
-.tb{display:flex;gap:6px}
-.tb button{height:38px;min-width:44px;padding:0 10px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-weight:800;font-size:12.5px}
-@keyframes rise{from{transform:translate(-50%,16px);opacity:0}}
 
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:25;display:grid;grid-template-columns:repeat(3,1fr);padding:8px 20px calc(8px + env(safe-area-inset-bottom));
   background:rgba(15,15,16,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
@@ -237,11 +225,6 @@ main{padding:18px 16px 28px;max-width:620px;margin:0 auto;display:flex;flex-dire
 
 <main id="view"></main>
 
-<div class="timer" id="timer" hidden>
-  <div class="tr"><svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="23" fill="none" stroke="#2A2A30" stroke-width="4"/><circle id="tArc" cx="27" cy="27" r="23" fill="none" stroke="#FF6A3D" stroke-width="4" stroke-linecap="round" stroke-dasharray="144.5" stroke-dashoffset="0"/></svg><b id="tNum">0</b></div>
-  <div class="tl"><small id="tKind">Rest</small><span id="tLabel"></span></div>
-  <div class="tb"><button id="tPlus" type="button">+15</button><button id="tSkip" type="button">Skip</button></div>
-</div>
 
 <nav class="tabbar" id="tabbar">
   <button type="button" data-tab="train" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Train</button>
@@ -266,7 +249,7 @@ const P = {
       {id:'bounds', name:'Lateral Bounds', per:'per side', mode:'reps', target:6, noProg:true, note:'Stick the landing.'}]},
     {id:'B', ex:[{id:'kb_swing', name:'Heavy KB Swing', mode:'w', unit:'kg', inc:'c', note:'Snap the hips. Hinge, don’t squat it.'}]},
     {id:'C', ex:[
-      {id:'chinup', name:'Chin-Ups', mode:'bw', unit:'kg', inc:'c', note:'Bodyweight until all 3 sets hit 16, then add the belt.'},
+      {id:'chinup', name:'Weighted Chin-Ups', mode:'bw', unit:'kg', inc:'c', note:'Leave weight empty for bodyweight. Add the belt once all 3 sets hit 16.'},
       {id:'sl_wallsit', name:'Single-Leg Wall Sit', per:'per side', mode:'time', target:35, noProg:true, note:'Active rest between chin-up sets.'}]},
     {id:'D', ex:[{id:'gravedigger', name:'Gravedigger', per:'8/side', mode:'w', unit:'lb', inc:'c', note:'Sumo squat, clean to alternating shoulders.'}]},
     {id:'E', ex:[
@@ -280,7 +263,7 @@ const P = {
       {id:'cable_row', name:'Seated Cable Row', mode:'w', unit:'lb', note:'Tall chest, no leaning back.'},
       {id:'cable_crunch', name:'Cable Crunch', detail:'rope', mode:'w', unit:'lb', note:'Kneel, rope by the head, curl ribs to hips.'}]},
     {id:'D', ex:[
-      {id:'dips', name:'Dips', mode:'bw', unit:'kg', inc:'c', note:'Bodyweight first, belt once 3 × 16 is clean.'},
+      {id:'dips', name:'Weighted Dips', mode:'bw', unit:'kg', inc:'c', note:'Empty weight = bodyweight. Belt once 3 × 16 is clean.'},
       {id:'lunge_hold', name:'Single-Leg Lunge Hold on Toes', per:'per side', mode:'time', target:35, noProg:true, note:'Legs work while the push recovers.'}]},
     {id:'E', ex:[
       {id:'kb_flow', name:'KB Curl → Front Press → OH Tricep', per:'8/side', mode:'w', unit:'kg', note:'One continuous movement per rep.'},
@@ -305,7 +288,7 @@ const P = {
   fri:{dow:'Fri', num:'05', title:'Tennis', focus:'Match play or training', mins:'60–120 min', kind:'tennis'},
   sat:{dow:'Sat', num:'06', title:'Pull, KB & Rotational', focus:'Pull-ups anchor, goblet squat, fly and rotational press', mins:'~45 min', blocks:[
     {id:'A', ex:[
-      {id:'pullup', name:'Pull-Ups', mode:'bw', unit:'kg', inc:'c', note:'Full hang, chin over the bar. Bodyweight to 16, then the belt.'},
+      {id:'pullup', name:'Weighted Pull-Ups', mode:'bw', unit:'kg', inc:'c', note:'Full hang, chin over the bar. Empty weight = bodyweight; belt once you own 16.'},
       {id:'wallsit_ankle', name:'Wall Sit + Ankle Raise', mode:'time', target:40, noProg:true, note:'Active rest between pull-up sets.'}]},
     {id:'B', ex:[{id:'goblet', name:'Goblet Squat', detail:'heels elevated', mode:'w', unit:'lb', inc:'c', note:'3-second descent, upright torso.'}]},
     {id:'C', ex:[
@@ -494,7 +477,7 @@ function renderSettings(){ $('view').innerHTML=`<section class="hero"><span clas
     <li><b>Weeks 1–2:</b> calibration. 2–3 reps left in the tank at 16.</li>
     <li><b>Week 3+:</b> all 3 sets at 16 → +5 lb anchors, +2.5 lb accessories.</li>
     <li>Chin-ups, pull-ups, dips: bodyweight to 16, then add the belt. Log only the added weight.</li>
-    <li>Rest 90 s on standalone lifts, 60 s after each superset pair.</li>
+    <li>Rest about 90 s on standalone lifts, 60 s after each superset pair.</li>
     <li>Halo and oblique shift live on Sunday as mobility.</li></ul></div>
   <div class="panel"><h3>Saving</h3><p>${Sync.db?'Synced to your Claude account.':'Logs are saved on this phone. Use the same phone and browser each session.'}</p>
     <button type="button" class="btn danger" data-act="reset">Clear week ${S.week}</button></div>`; }
@@ -503,13 +486,6 @@ function renderAll(){ document.querySelectorAll('#tabbar button').forEach(b=>b.s
 function swap(id,html){ const el=$(id); if(!el) return; const t=document.createElement('div'); t.innerHTML=html; el.replaceWith(t.firstElementChild); }
 function refreshBlock(ex){ const b=P[ex.day].blocks.find(x=>x.id===ex.block); swap('blk-'+b.id,blockHTML(b)); swap('hero',heroHTML()); renderDays(); }
 
-/* ================= TIMER ================= */
-const T={end:0,total:0,iv:null};
-function startTimer(sec,kind,label){ T.total=sec; T.end=Date.now()+sec*1000; $('tKind').textContent=kind; $('tLabel').textContent=label; $('timer').hidden=false; clearInterval(T.iv); T.iv=setInterval(tick,200); tick(); }
-function tick(){ const left=Math.max(0,(T.end-Date.now())/1000); $('tNum').textContent=Math.ceil(left); $('tArc').setAttribute('stroke-dashoffset',(144.5*(1-left/T.total)).toFixed(1));
-  if(left<=0){ clearInterval(T.iv); buzz([60,40,60]); $('tKind').textContent='Go'; setTimeout(()=>{ if(Date.now()>=T.end) $('timer').hidden=true; },1800); } }
-$('tPlus').onclick=()=>{ T.end+=15000; T.total+=15; clearInterval(T.iv); T.iv=setInterval(tick,200); tick(); };
-$('tSkip').onclick=()=>{ clearInterval(T.iv); $('timer').hidden=true; };
 function buzz(p){ try{ navigator.vibrate&&navigator.vibrate(p); }catch(e){} }
 
 /* ================= UI helpers ================= */
@@ -536,10 +512,6 @@ view.addEventListener('click',e=>{ const a=e.target.closest('[data-act]'); if(!a
   else if(act==='check'){ const log=getLog(S.week,ex), i=+a.dataset.i, s=log[i], prev=peek(S.week-1,ex), ps=prev&&prev[i]; s.d=!s.d;
     if(s.d){ if(hasW(ex)&&s.w===''){ if(i>0&&log[i-1].w!=='') s.w=log[i-1].w; else if(ps&&ps.w!=='') s.w=ps.w; } if(s.r==='') s.r=String(ps&&ps.r!==''?ps.r:ex.target); buzz(18);
       const best=bestBefore(ex,S.week); if(best>0&&num(s.w)>best) toast(`PR · ${ex.name} ${fmt(num(s.w))} ${unitOf(ex)}`);
-      const b=P[S.day].blocks.find(x=>x.id===ex.block);
-      if(b.ex.length>1&&ex.idx===0) startTimer(b.type==='Plyometrics'?20:15,'Next',`${b.ex[1].tag} · ${b.ex[1].name}`);
-      else if(b.ex.length>1) startTimer(b.type==='Plyometrics'?75:60,'Rest',`Then ${b.ex[0].tag} · ${b.ex[0].name}`);
-      else startTimer(90,'Rest',ex.name);
       if(log.every(x=>x.d)) S.open[S.week+ex.id]=false; }
     persist('w'+S.week); refreshBlock(ex); }
   else if(act==='unit'){ const to=a.dataset.u, from=unitOf(ex); if(to===from) return; const f=to==='kg'?0.45359237:2.20462262;
@@ -550,7 +522,7 @@ view.addEventListener('click',e=>{ const a=e.target.closest('[data-act]'); if(!a
   else if(act==='xcheck'){ const x=extra(S.week,S.day); x[a.dataset.k]=!x[a.dataset.k]; buzz(18); persist('w'+S.week); renderTrain(); renderDays(); }
   else if(act==='intensity'){ const x=extra(S.week,S.day); x.intensity=x.intensity===a.dataset.v?'':a.dataset.v; persist('w'+S.week); renderTrain(); }
   else if(act==='copy'){ try{ navigator.clipboard.writeText(sessionText()).then(()=>toast('Session copied'),()=>toast('Copy blocked here')); }catch(err){ toast('Copy blocked here'); } }
-  else if(act==='finish'){ const st=dayStats(S.week,S.day); clearInterval(T.iv); $('timer').hidden=true;
+  else if(act==='finish'){ const st=dayStats(S.week,S.day); 
     sheet(`<h3>${st.d===st.t?'Session done':'Wrap it up?'}</h3><p>${st.d} of ${st.t} sets logged for ${P[S.day].title}, week ${S.week}.${st.d<st.t?' Open sets stay open if you come back.':' Next week builds on these numbers.'}</p><div class="actions"><button type="button" class="btn" data-sheet="x">Keep going</button><button type="button" class="btn primary" data-sheet="x">Done</button></div>`); }
   else if(act==='reset') sheet(`<h3>Clear week ${S.week}?</h3><p>Removes every set, rep and check from week ${S.week}. Other weeks stay.</p><div class="actions"><button type="button" class="btn" data-sheet="x">Cancel</button><button type="button" class="btn danger" data-sheet="reset">Clear week</button></div>`);
 });
