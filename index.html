@@ -415,7 +415,7 @@ const P = {
       {id:'copenhagen', name:'Copenhagen Plank', per:'per side', mode:'time', target:35, noProg:true, note:'Adductors and knee health.'}]},
     {id:'D', ex:[
       {id:'hanging_lr', name:'Hanging Leg Raise', mode:'reps', note:'Full range, control the way down.'},
-      {id:'seated_curl', name:'Seated Leg Curl', mode:'w', unit:'lb', note:'Slow eccentric.'}]},
+      {id:'seated_curl', name:'Swiss Ball Leg Curl', mode:'reps', note:'Back on the floor, heels on the ball, hips up. Curl in, slow out. Right hamstring care.'}]},
     {id:'E', ex:[
       {id:'bayesian', pulley:true, name:'Bayesian Curl', per:'per arm', mode:'w', unit:'lb', note:'Step forward for the stretch.'},
       {id:'oh_tri', pulley:true, name:'Cable Overhead Triceps', mode:'w', unit:'lb', note:'Staggered stance, long-head stretch.'}]}
@@ -501,7 +501,7 @@ const ALT={
   bb_row:['One-Arm DB Row','Seated Cable Row','T-Bar Row'], kb_clean_press:['DB Clean → Press','Landmine Clean → Press','Half-Kneeling DB Press'],
   kb_rev_lunge:['DB Reverse Lunge','Walking Lunge','Bulgarian Split Squat'], cossack:['Lateral Lunge (DB)','Goblet Lateral Squat','Slider Lateral Lunge'],
   copenhagen:['Side Plank','Adductor Machine','Short-Lever Copenhagen'], hanging_lr:['Captain’s Chair Knee Raise','Reverse Crunch','Lying Leg Raise'],
-  seated_curl:['Lying Leg Curl','Single-Leg Curl','Swiss Ball Leg Curl'], bayesian:['Incline DB Curl','Cable Curl','EZ-Bar Curl'],
+  seated_curl:['Seated Leg Curl','Lying Leg Curl','Slider Leg Curl'], bayesian:['Incline DB Curl','Cable Curl','EZ-Bar Curl'],
   oh_tri:['Overhead DB Extension','Rope Pushdown','Skull Crusher'], pullup:['Lat Pulldown','Assisted Pull-Ups','Single-Arm Lat Pulldown'],
   wallsit_ankle:['Wall Sit','Calf Raise Hold','Spanish Squat Hold'], goblet:['DB Front Squat','Hack Squat','Bulgarian Split Squat'],
   cable_fly:['DB Fly','Pec Deck','Incline DB Fly'], face_pull:['Band Pull-Apart','Rear Delt DB Raise','Reverse Pec Deck'],
@@ -843,7 +843,7 @@ view.addEventListener('click',e=>{ const a=e.target.closest('[data-act]'); if(!a
 });
 
 /* ================= SELF-UPDATE (beats GitHub Pages / Home Screen caching) ================= */
-const APP_V='v17';
+const APP_V='v18';
 document.getElementById('appv').textContent=APP_V;
 (async()=>{ try{
   const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}); if(!r.ok) return;
