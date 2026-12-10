@@ -270,6 +270,10 @@ main{position:relative;z-index:1;padding:28px 20px calc(118px + env(safe-area-in
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 
 .date::-webkit-date-and-time-value{text-align:left}
+.datebox{position:relative;display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 16px;border-radius:16px;border:1px solid var(--rim);background:var(--well);box-shadow:inset 0 2px 6px var(--well);color:var(--muted)}
+.datebox .dv{font-family:var(--mono);font-size:15px;font-weight:500;color:var(--text)}
+.datebox input{position:absolute;inset:0;width:100%;height:100%;opacity:0;-webkit-appearance:none;appearance:none;border:0;margin:0;padding:0;cursor:pointer}
+.datebox:focus-within{border-color:color-mix(in srgb,var(--accent) 60%,transparent)}
 :root[data-theme="light"] .phase b,:root[data-theme="light"] .check-row .m,:root[data-theme="light"] .brand h1 b,:root[data-theme="light"] .tile.hot b{color:var(--accent-ink)}
 .swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .sw{display:grid;justify-items:center;gap:8px;padding:12px 4px 10px;border-radius:20px;border:1px solid var(--rim);background:color-mix(in srgb,var(--fg) 3%,transparent);font-size:12px;font-weight:500;color:var(--muted);transition:all .5s var(--spring)}
@@ -566,7 +570,7 @@ function renderProgress(){ const w=S.week; let sets=0,tot=0,vol=0,prs=0,sess=0;
     <div class="tiles"><div class="tile"><b>${sets}<small>/${tot}</small></b><span>Sets this week</span></div><div class="tile"><b>${sess}<small>/4</small></b><span>Sessions done</span></div>
     <div class="tile"><b>${Math.round(vol).toLocaleString()}</b><span>Kg lifted (weight × reps)</span></div><div class="tile hot"><b>${prs}</b><span>PR sets</span></div></div>${groups}`; }
 function renderSettings(){ $('view').innerHTML=`<section class="hero"><span class="big" aria-hidden="true">16</span><p class="eyebrow">The block</p><h2>Full Body 16</h2><p class="focus">Your Full Body structure, every lift at 16 reps. Plyos and holds stay as they are.</p></section>
-  <div class="panel"><h3>Start date</h3><p>Week ${weekFromStart()} is the current week.</p><input class="date" type="date" id="startDate" value="${D.meta.start}" aria-label="Program start date"></div>
+  <div class="panel"><h3>Start date</h3><p>Week ${weekFromStart()} is the current week.</p><label class="datebox"><span class="dv">${new Date(D.meta.start+'T00:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><input type="date" id="startDate" value="${D.meta.start}" aria-label="Program start date"></label></div>
   <div class="panel" id="look"><h3>Appearance</h3>
     <div class="seg" role="group" aria-label="Mode">${[['dark','Dark'],['light','Light'],['auto','Auto']].map(([k,n])=>`<button type="button" data-act="mode" data-v="${k}" aria-pressed="${LOOK.get().mode===k}">${n}</button>`).join('')}</div>
     <div class="swatches" role="group" aria-label="Color palette">${PALETTES.map(p=>`<button type="button" class="sw" data-act="pal" data-v="${p.id}" aria-pressed="${LOOK.get().palette===p.id}"><i style="background:${p.c}"></i>${p.name}</button>`).join('')}</div></div>
@@ -654,7 +658,7 @@ view.addEventListener('click',e=>{ const a=e.target.closest('[data-act]'); if(!a
 });
 
 /* ================= SELF-UPDATE (beats GitHub Pages / Home Screen caching) ================= */
-const APP_V='v12';
+const APP_V='v13';
 document.getElementById('appv').textContent=APP_V;
 (async()=>{ try{
   const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}); if(!r.ok) return;
