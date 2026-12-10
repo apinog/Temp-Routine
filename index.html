@@ -265,7 +265,7 @@ main{position:relative;z-index:1;padding:28px 20px calc(118px + env(safe-area-in
 <body>
 <header class="top">
   <div class="brand">
-    <div class="mark"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#17171A"/><circle cx="256" cy="256" r="172" fill="none" stroke="#2A2A30" stroke-width="40"/><circle cx="256" cy="256" r="172" fill="none" stroke="#FF6A3D" stroke-width="40" stroke-linecap="round" stroke-dasharray="810 1081" transform="rotate(-90 256 256)"/><g fill="#F3F0EA"><rect x="150" y="240" width="212" height="32" rx="10"/><rect x="166" y="190" width="36" height="132" rx="12"/><rect x="126" y="212" width="32" height="88" rx="11"/><rect x="310" y="190" width="36" height="132" rx="12"/><rect x="354" y="212" width="32" height="88" rx="11"/></g></svg><div><h1>Full Body <b>16</b></h1><span class="sub" id="subline">4 days · 16 reps · v10</span></div></div>
+    <div class="mark"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#17171A"/><circle cx="256" cy="256" r="172" fill="none" stroke="#2A2A30" stroke-width="40"/><circle cx="256" cy="256" r="172" fill="none" stroke="#FF6A3D" stroke-width="40" stroke-linecap="round" stroke-dasharray="810 1081" transform="rotate(-90 256 256)"/><g fill="#F3F0EA"><rect x="150" y="240" width="212" height="32" rx="10"/><rect x="166" y="190" width="36" height="132" rx="12"/><rect x="126" y="212" width="32" height="88" rx="11"/><rect x="310" y="190" width="36" height="132" rx="12"/><rect x="354" y="212" width="32" height="88" rx="11"/></g></svg><div><h1>Full Body <b>16</b></h1><span class="sub" id="subline">4 days · 16 reps · <span id="appv"></span></span></div></div>
     <span class="sync" id="sync" data-s="device"><i></i><span id="syncTxt">On this phone</span></span>
   </div>
   <div class="weeks" id="weeks" role="group" aria-label="Week"></div>
@@ -617,6 +617,16 @@ view.addEventListener('click',e=>{ const a=e.target.closest('[data-act]'); if(!a
     sheet(`<h3>${st.d===st.t?'Session done':'Wrap it up?'}</h3><p>${st.d} of ${st.t} sets logged for ${P[S.day].title}, week ${S.week}.${st.d<st.t?' Open sets stay open if you come back.':' Next week builds on these numbers.'}</p><div class="actions"><button type="button" class="btn" data-sheet="x">Keep going</button><button type="button" class="btn primary" data-sheet="x">Done</button></div>`); }
   else if(act==='reset') sheet(`<h3>Clear week ${S.week}?</h3><p>Removes every set, rep and check from week ${S.week}. Other weeks stay.</p><div class="actions"><button type="button" class="btn" data-sheet="x">Cancel</button><button type="button" class="btn danger" data-sheet="reset">Clear week</button></div>`);
 });
+
+/* ================= SELF-UPDATE (beats GitHub Pages / Home Screen caching) ================= */
+const APP_V='v11';
+document.getElementById('appv').textContent=APP_V;
+(async()=>{ try{
+  const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}); if(!r.ok) return;
+  const m=(await r.text()).match(/const APP_V='(v\d+)'/); if(!m||m[1]===APP_V) return;
+  const k='upd-'+m[1]; if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,'1');
+  location.replace(location.pathname+'?v='+m[1]);
+}catch(e){} })();
 
 /* ================= BOOT ================= */
 const had=localLoad(); S.week=weekFromStart(); S.day=todayKey(); renderAll(); initSync(had);
