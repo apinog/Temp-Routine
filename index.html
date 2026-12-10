@@ -409,7 +409,7 @@ const P = {
     {id:'A', ex:[{id:'bb_row', name:'Barbell Row', mode:'w', unit:'lb', inc:'c', note:'Brace hard, no low-back rounding.'}]},
     {id:'B', ex:[
       {id:'kb_clean_press', name:'KB Clean → Press', per:'8/side', mode:'w', unit:'kg', note:'Athletic flow, single arm.'},
-      {id:'kb_rev_lunge', name:'KB Reverse Lunge', per:'8/side', mode:'w', unit:'kg', note:'Step back, drive through the front heel.'}]},
+      {id:'kb_rev_lunge', name:'KB Reverse Lunge + Biceps Curl', per:'8/side', mode:'w', unit:'kg', note:'Step back into the lunge, curl the bell as you drive back up. Same side, then switch.'}]},
     {id:'C', ex:[
       {id:'cossack', name:'KB Cossack Squat + Rotation', per:'8/side', mode:'w', unit:'kg', note:'Sit into the hip, rotate away from the working leg.'},
       {id:'copenhagen', name:'Copenhagen Plank', per:'per side', mode:'time', target:35, noProg:true, note:'Adductors and knee health.'}]},
@@ -499,7 +499,7 @@ const ALT={
   dips:['Close-Grip DB Press','Bench Dips','Machine Dips'], lunge_hold:['Split Squat Hold','Wall Sit','Single-Leg Glute Bridge Hold'],
   kb_flow:['DB Curl → Press → Tricep','Hammer Curl + Overhead DB Extension','Cable Curl + Rope Overhead'], sl_curl:['Seated Leg Curl','Swiss Ball Leg Curl','Slider Leg Curl'],
   bb_row:['One-Arm DB Row','Seated Cable Row','T-Bar Row'], kb_clean_press:['DB Clean → Press','Landmine Clean → Press','Half-Kneeling DB Press'],
-  kb_rev_lunge:['DB Reverse Lunge','Walking Lunge','Bulgarian Split Squat'], cossack:['Lateral Lunge (DB)','Goblet Lateral Squat','Slider Lateral Lunge'],
+  kb_rev_lunge:['DB Reverse Lunge + Curl','Walking Lunge + Hammer Curl','KB Reverse Lunge'], cossack:['Lateral Lunge (DB)','Goblet Lateral Squat','Slider Lateral Lunge'],
   copenhagen:['Side Plank','Adductor Machine','Short-Lever Copenhagen'], hanging_lr:['Captain’s Chair Knee Raise','Reverse Crunch','Lying Leg Raise'],
   seated_curl:['Seated Leg Curl','Lying Leg Curl','Slider Leg Curl'], bayesian:['Incline DB Curl','Cable Curl','EZ-Bar Curl'],
   oh_tri:['Overhead DB Extension','Rope Pushdown','Skull Crusher'], pullup:['Lat Pulldown','Assisted Pull-Ups','Single-Arm Lat Pulldown'],
@@ -843,7 +843,7 @@ view.addEventListener('click',e=>{ const a=e.target.closest('[data-act]'); if(!a
 });
 
 /* ================= SELF-UPDATE (beats GitHub Pages / Home Screen caching) ================= */
-const APP_V='v18';
+const APP_V='v19';
 document.getElementById('appv').textContent=APP_V;
 (async()=>{ try{
   const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}); if(!r.ok) return;
