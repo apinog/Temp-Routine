@@ -271,6 +271,23 @@ main{position:relative;z-index:1;padding:28px 20px calc(118px + env(safe-area-in
 
 .date::-webkit-date-and-time-value{text-align:left}
 .toolrow{flex-wrap:nowrap;gap:4px}
+.hbtn{flex:none;margin:18px 4px 0 -6px;width:30px;height:30px;border-radius:99px;display:grid;place-items:center;color:var(--muted);transition:background .4s var(--spring),transform .4s var(--spring)}
+.hbtn:active{transform:scale(.9);background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.prow{cursor:pointer;transition:transform .4s var(--spring)}
+.prow:active{transform:scale(.985)}
+.hspark{padding:4px 0}.hspark .spark{width:100%;height:auto}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.hist li{padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--fg) 3%,transparent);border:1px solid var(--rim)}
+.hist .hh{display:flex;align-items:center;gap:6px}
+.hist .nw{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-right:auto}
+.hist b{display:block;margin-top:4px;font-size:14px;font-weight:600}.hist b small{font-weight:400;color:var(--muted)}
+.hist .hs{margin:6px 0 0;font-family:var(--mono);font-size:13px;color:var(--text)}
+.hist .hn{margin:6px 0 0;font-size:13px;color:var(--text2)}
+.sheet .empty{margin:0;font-size:13px;color:var(--muted)}
+.sheet .tiles{gap:10px}.sheet .tile{box-shadow:none;border:1px solid var(--rim);background:color-mix(in srgb,var(--fg) 3%,transparent)}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:-12px;padding:10px 10px 10px 16px;border-radius:22px;border:1px solid var(--rim);background:color-mix(in srgb,var(--fg) 2.5%,transparent)}
+.trow b{display:block;font-size:14px;font-weight:600;letter-spacing:-.01em}.trow small{display:block;font-size:12px;color:var(--muted)}
+.seg.mini{flex:none;width:200px;padding:3px}.seg.mini button{height:34px;font-size:11.5px}
 .toolrow .lnk.ico{padding:6px 8px}
 .topscrim{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 8px);z-index:19;background:var(--bg);pointer-events:none}
 .dtoggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:-12px;padding:12px 16px;border-radius:22px;border:1px solid var(--rim);background:color-mix(in srgb,var(--fg) 2.5%,transparent);text-align:left;transition:background .5s var(--spring)}
@@ -569,15 +586,22 @@ function phaseHTML(){ const w=S.week, dl=deloadOn(w); let t,p;
   else { t='Strength'; p='Top of the range on every set → add load. Leave 1–2 reps in the tank on anchors.'; }
   return `<div class="phase ${rv()}"><b>${t}</b><p>${p}</p></div>
   <button type="button" class="dtoggle ${rv()}" data-act="deload" aria-pressed="${dl}"><span><b>Deload week</b><small>${dl?'On · 2 sets everything':'Off · tap if you’re run down'}</small></span><i class="sw2"><i></i></i></button>`; }
+const KB_KG=[8,12,16,20,24,28,32,36], KB_LB=[6,9,12,15,20,25,30];
+const isKB=ex=>/\bKB\b|kettlebell/i.test(ex.name);
+const bells=u=>u==='kg'?KB_KG:KB_LB;
+function nextBell(top,u){ const L=bells(u); return L.find(b=>b>top+0.01); }
+function snapBell(v,u,floor){ const L=bells(u); let best=L[0]; L.forEach(b=>{ if(Math.abs(b-v)<Math.abs(best-v)||(Math.abs(b-v)===Math.abs(best-v)&&b>best)) best=b; }); if(floor!=null&&best<floor) best=L.find(b=>b>=floor)||best; return best; }
 function rnd(v,u,c){ const st=u==='kg'?2:(c?5:2.5); return Math.round(v/st)*st; }
 function readyChip(ex){ if(ex.noProg||S.week<3) return ''; const u=unitOf(ex);
-  if(S.week===6&&hasW(ex)){ let top=null; for(let k=4;k>=1&&top==null;k--){ top=topOf(peek(k,ex)); } if(top){ const t=T(ex,6); return `<span class="chip up">↑ Strength start: try ~${fmt(rnd(top*(t.hi<=8?1.2:1.12),u,ex.inc==='c'))} ${u}</span>`; } return ''; }
+  if(S.week===6&&hasW(ex)){ let top=null; for(let k=4;k>=1&&top==null;k--){ top=topOf(peek(k,ex)); } if(top){ const t=T(ex,6), f=t.hi<=8?1.2:1.12, sug=isKB(ex)?snapBell(top*f,u,top):rnd(top*f,u,ex.inc==='c'); return `<span class="chip up">↑ Strength start: try ${isKB(ex)?'':'~'}${fmt(sug)} ${u}${isKB(ex)?' bell':''}</span>`; } return ''; }
   if(deloadOn(S.week)){ const top=topOf(peek(S.week-1,ex)); return hasW(ex)&&top?`<span class="chip up">Deload: keep ~${fmt(top)} ${u}, just fewer sets</span>`:''; }
   let pw=S.week-1; if(deloadOn(pw)) pw--; const l=peek(pw,ex); if(!l||!l.length) return '';
   if(phaseOf(pw)!==phaseOf(S.week)) return '';
   if(!l.every(s=>s.d&&num(s.r)>=T(ex,pw).hi)) return '';
   if(!hasW(ex)) return `<span class="chip up">↑ Hit the top of the range: slow the tempo</span>`;
-  const top=topOf(l)||0, inc=u==='kg'?(ex.inc==='c'?2.5:2):(ex.inc==='c'?5:2.5);
+  const top=topOf(l)||0;
+  if(isKB(ex)){ const nb=nextBell(top,u); return nb?`<span class="chip up">↑ Next bell: ${nb} ${u}</span>`:`<span class="chip up">↑ Heaviest bell: slow the tempo or add a pause</span>`; }
+  const inc=u==='kg'?(ex.inc==='c'?2.5:2):(ex.inc==='c'?5:2.5);
   return `<span class="chip up">↑ Try ${fmt(top+inc)} ${u}</span>`; }
 function pres(ex){ const t=T(ex,S.week); return ex.mode==='time'?`${t.sets} × ${t.lo}s`:`${t.sets} × ${repTxt(t)}`; }
 function cardHTML(ex){
@@ -603,7 +627,7 @@ function cardHTML(ex){
       <span class="tag">${ex.tag}</span>
       <span class="ct"><span class="nm">${ex.name}${ex.detail?` <small>· ${ex.detail}</small>`:''}</span>
         <span class="rx"><span class="pres">${pres(ex)}</span>${ex.per?`<span class="per">${ex.per}</span>`:''}</span>${collapsed?summary:''}</span>
-      <span class="chev">${CHEV}</span></button>${ex.pulley?`<button type="button" class="dp ${dpOn(S.week,ex.id)?'on':''}" data-act="dp" data-ex="${ex.id}" aria-pressed="${dpOn(S.week,ex.id)}" aria-label="Double pulley">dp</button>`:''}</div>
+      <span class="chev">${CHEV}</span></button><button type="button" class="hbtn" data-act="hist" data-ex="${ex.base||ex.id}" aria-label="History"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>${ex.pulley?`<button type="button" class="dp ${dpOn(S.week,ex.id)?'on':''}" data-act="dp" data-ex="${ex.id}" aria-pressed="${dpOn(S.week,ex.id)}" aria-label="Double pulley">dp</button>`:''}</div>
     <div class="cbody">
       <p class="note">${ex.note}</p>${chips?`<div class="chips">${chips}</div>`:''}
       <div class="sets"><div class="sr h ${hw?'':'one'}"><span>Set</span>${hw?'<span>Weight</span>':''}<span>${repLbl}</span><span style="text-align:center">Feel</span><span>Done</span></div>${rows}</div>
@@ -619,11 +643,33 @@ function blockHTML(b){ const pair=b.ex.length>1;
   const rest = b.type==='Plyometrics' ? 'Full rest, 60–90 s' : pair ? 'Alternate · 60 s after pair' : 'Rest 90 s';
   const cards=b.ex.map(bx=>cardHTML(effEx(S.week,bx))).join('');
   return `<section class="block ${rv()} ${done?'bdone':''}" id="blk-${b.id}"><div class="bhead"><span class="bl">${b.id}</span><span class="bt">${type}</span><span class="br">${rest}</span></div>${pair?`<div class="pair">${cards}</div>`:cards}</section>`; }
+function histHTML(bid){ const bx=EX[bid]; const u=unitOf(bx), hw=hasW(bx); let best=0, rows=[], series=[];
+  for(let w=1;w<=WEEKS;w++){ const l=peek(w,bx), top=topOf(l); series.push(hw?top:sumReps(l)); }
+  for(let w=1;w<=WEEKS;w++){ const e=effEx(w,bx), l=peek(w,e), n=noteOf(w,bid), done=l?l.filter(x=>x.d):[];
+    if(!done.length&&!n) continue; const top=topOf(l); const pr=!e.swapped&&hw&&top>0&&best>0&&top>best; if(!e.swapped&&top) best=Math.max(best,top);
+    const eu=unitOf(e), sets=done.map(x=>(hasW(e)&&x.w?x.w+'×':'')+(x.r||'–')+(e.mode==='time'?'s':'')+(x.f?' '+x.f:'')).join('  ·  ');
+    rows.push(`<li><div class="hh"><span class="nw">W${w} · ${deloadOn(w)?'deload':phaseOf(w)==='strength'?'strength':'16s'}</span>${pr?'<span class="chip pr">PR</span>':''}${dpOn(w,e.id)?'<span class="chip last">dp</span>':''}</div>
+      ${e.swapped?`<b>${esc(e.name)} <small>(swap)</small></b>`:''}${sets?`<p class="hs">${sets}${hasW(e)&&done.some(x=>x.w)?' '+eu:''}</p>`:''}${n?`<p class="hn">“${esc(n)}”</p>`:''}</li>`); }
+  rows.reverse();
+  const f=series.filter(v=>v!=null), first=f.length?f[0]:null, last=f.length?f[f.length-1]:null;
+  return `<h3>${esc(bx.name)}</h3><p>${bx.tag} · ${P[bx.day].dow} ${P[bx.day].title}</p>
+    <div class="tiles"><div class="tile"><b>${hw?(best?fmt(best):'–'):(last==null?'–':last)}<small> ${hw?u:'reps'}</small></b><span>${hw?'Best set':'Latest total'}</span></div><div class="tile"><b>${first!=null&&last!=null&&f.length>1?((last-first>0?'+':'')+fmt(last-first)):'–'}</b><span>Since first week</span></div></div>
+    <div class="hspark">${spark(series,330,72)}</div>
+    ${rows.length?`<ul class="hist">${rows.join('')}</ul>`:'<p class="empty">Nothing logged yet. Ticked sets and notes show up here week by week.</p>'}
+    <button type="button" class="btn" data-sheet="x">Close</button>`; }
 function notesHTML(){ const p=P[S.day], items=[];
   for(let w=S.week;w>=1;w--) p.blocks.forEach(b=>b.ex.forEach(bx=>{ const n=noteOf(w,bx.id); if(n){ const e=effEx(w,bx); items.push(`<li><span class="nw">W${w} · ${bx.tag}</span><b>${esc(e.name)}</b><p>${esc(n)}</p></li>`); } }));
   return `<details class="notes" id="notesbox" ${S.notesOpen?'open':''}><summary><span>Notes</span><span class="nc">${items.length}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>${items.length?`<ul>${items.join('')}</ul>`:'<p class="empty">No notes yet for this day. Tap “Note” on any exercise.</p>'}</details>`; }
-function liftHTML(){ const p=P[S.day]; const note = S.day==='sat' ? '<p class="dnote">After Friday tennis: if the match was long, drop Block D. Never cut A or B.</p>' : S.day==='thu' ? '<p class="dnote">Tennis tomorrow: keep the legs crisp, not cooked.</p>' : '';
-  return heroHTML()+phaseHTML()+note+p.blocks.map(blockHTML).join('')+notesHTML()+
+function tennisOn(w,d){ if(w<1) return ''; const e=(D.weeks[w].extra||{})[d]||{};
+  if(d==='fri') return e.played?(e.intensity||'Moderate'):''; if(d==='wed'&&e.type==='tennis') return e.done||e.min?(e.wint||'Moderate'):''; return e.tennis||''; }
+function prevDay(w,d){ const i=ORDER.indexOf(d); return i>0?[w,ORDER[i-1]]:[w-1,'sun']; }
+function tennisBanner(){ const [pw,pd]=prevDay(S.week,S.day), t=tennisOn(pw,pd); if(!t||t==='Light') return '';
+  const last=P[S.day].blocks?P[S.day].blocks[P[S.day].blocks.length-1].id:'';
+  return `<div class="phase ${rv()}"><b>Tennis yesterday</b><p>${t} session logged. Cut accessories before main lifts: drop Block ${last} or do 2 rounds of the supersets. Keep Block A.</p></div>`; }
+function tennisRow(){ const v=extra(S.week,S.day).tennis||'';
+  return `<div class="trow ${rv()}"><span><b>Tennis today?</b><small>${v?v+' · tomorrow adjusts':'Log it if you played'}</small></span><div class="seg seg4 mini" role="group" aria-label="Tennis today">${['None','Light','Moderate','Hard'].map(x=>`<button type="button" data-act="tday" data-v="${x==='None'?'':x}" aria-pressed="${(v||'')===(x==='None'?'':x)}">${x==='Moderate'?'Mod':x}</button>`).join('')}</div></div>`; }
+function liftHTML(){ const p=P[S.day]; const note = S.day==='thu' ? '<p class="dnote">Tennis tomorrow: keep the legs crisp, not cooked.</p>' : '';
+  return heroHTML()+tennisBanner()+phaseHTML()+tennisRow()+note+p.blocks.map(blockHTML).join('')+notesHTML()+
     `<div class="actions ${rv()}"><button type="button" class="btn" data-act="copy">Copy session</button><button type="button" class="btn primary" data-act="finish">Finish session<span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span></button></div>`; }
 function checkRow(id,t,d,m,on){ return `<button type="button" class="check-row ${on?'done':''}" data-act="xcheck" data-k="${id}" aria-pressed="${!!on}"><div><span class="m">${m}</span><h4>${t}</h4>${d?`<p>${d}</p>`:''}</div><span class="chk">${CHECK}</span></button>`; }
 function otherHTML(){ const p=P[S.day], e=extra(S.week,S.day); let b='';
@@ -636,18 +682,18 @@ function otherHTML(){ const p=P[S.day], e=extra(S.week,S.day); let b='';
     </div><div class="list">${checkRow('done','Session done',c.name+(e.min?' · '+e.min+' min':''),'WEDNESDAY CARDIO',e.done)}</div>`; }
   else if(p.kind==='tennis') b=`<div class="list">${checkRow('played','Played today','Fixed Friday session','SESSION',e.played)}</div><p class="label">Intensity</p>
     <div class="seg" role="group" aria-label="Intensity">${['Light','Moderate','Hard'].map(x=>`<button type="button" data-act="intensity" data-v="${x}" aria-pressed="${e.intensity===x}">${x}</button>`).join('')}</div>
-    ${e.intensity==='Hard'?`<div class="phase"><b>Saturday</b><p>Hard session logged. Tomorrow, drop Block D. Keep the pull-ups and goblet squat.</p></div>`:''}`;
-  else b=`<p class="label">Blocks</p><div class="list">${RECOVERY.map(r=>checkRow(r.id,r.t,r.d,r.m,e[r.id])).join('')}</div>`;
+    ${e.intensity?`<div class="phase"><b>Saturday</b><p>${e.intensity==='Light'?'Light session: train Saturday as written.':'Saturday will show a reminder: cut accessories (Block D first), keep pull-ups and goblet squat.'}</p></div>`:''}`;
+  else b=tennisBanner()+tennisRow()+`<p class="label">Blocks</p><div class="list">${RECOVERY.map(r=>checkRow(r.id,r.t,r.d,r.m,e[r.id])).join('')}</div>`;
   return heroHTML()+b; }
 function renderTrain(instant){ $('view').innerHTML=P[S.day].blocks?liftHTML():otherHTML(); if(instant) document.querySelectorAll('#view .rv').forEach(e=>e.classList.add('in')); }
 
-function spark(vals){ const W=100,H=34,pad=4, pts=vals.map((v,i)=>v==null?null:[i,v]).filter(Boolean);
+function spark(vals,W=100,H=34){ const pad=4, pts=vals.map((v,i)=>v==null?null:[i,v]).filter(Boolean);
   if(!pts.length) return `<svg class="spark" viewBox="0 0 ${W} ${H}"><line x1="${pad}" x2="${W-pad}" y1="${H/2}" y2="${H/2}" style="stroke:var(--track)" stroke-dasharray="3 4"/></svg>`;
   const ys=pts.map(p=>p[1]), lo=Math.min(...ys), hi=Math.max(...ys), sp=hi-lo||1;
   const X=i=>pad+i*(W-2*pad)/(WEEKS-1), Y=v=>hi===lo?H/2:H-pad-(v-lo)/sp*(H-2*pad);
   const line=pts.map(p=>`${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' '), last=pts[pts.length-1];
   const area=pts.length>1?`<polygon points="${X(pts[0][0]).toFixed(1)},${H} ${line} ${X(last[0]).toFixed(1)},${H}" style="fill:color-mix(in srgb,var(--accent) 16%,transparent)"/>`:'';
-  return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true">${[0,1,2,3,4,5].map(i=>`<line x1="${X(i)}" x2="${X(i)}" y1="2" y2="${H-2}" style="stroke:var(--track);opacity:.6"/>`).join('')}${area}<polyline points="${line}" fill="none" style="stroke:var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(last[0])}" cy="${Y(last[1])}" r="3.5" style="fill:var(--text);stroke:var(--core)" stroke-width="2"/></svg>`; }
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true">${Array.from({length:WEEKS},(_,i)=>i).map(i=>`<line x1="${X(i)}" x2="${X(i)}" y1="2" y2="${H-2}" style="stroke:var(--track);opacity:.6"/>`).join('')}${area}<polyline points="${line}" fill="none" style="stroke:var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(last[0])}" cy="${Y(last[1])}" r="3.5" style="fill:var(--text);stroke:var(--core)" stroke-width="2"/></svg>`; }
 function renderProgress(){ const w=S.week; let sets=0,tot=0,vol=0,prs=0,sess=0;
   LIFT.forEach(d=>{ const st=dayStats(w,d); sets+=st.d; tot+=st.t; if(st.t&&st.d===st.t) sess++; vol+=dayVolume(w,d); });
   Object.values(EX).forEach(ex=>{ const l=peek(w,ex); if(!l||!hasW(ex)) return; const b=bestBefore(ex,w); l.forEach(s=>{ if(s.d&&b>0&&num(s.w)>b) prs++; }); });
@@ -656,10 +702,10 @@ function renderProgress(){ const w=S.week; let sets=0,tot=0,vol=0,prs=0,sess=0;
       const useReps=!hasW(ex)||byW.every(v=>v==null||v===0);
       const s=useReps?Array.from({length:WEEKS},(_,i)=>sumReps(peek(i+1,ex))):byW;
       const f=s.filter(v=>v!=null), lt=f.length?f[f.length-1]:null, dl=f.length>1?lt-f[0]:null;
-      return `<div class="prow"><div><h4>${ex.name}</h4><p>${ex.tag} · ${useReps?'total reps':'top set, '+unitOf(ex)}</p></div>${spark(s)}
+      return `<div class="prow" data-act="hist" data-ex="${ex.id}" role="button" tabindex="0"><div><h4>${ex.name}</h4><p>${ex.tag} · ${useReps?'total reps':'top set, '+unitOf(ex)}</p></div>${spark(s)}
         <div class="val"><b>${lt==null?'–':fmt(lt)}</b><small class="${dl>0?'up':'flat'}">${dl==null?'—':(dl>0?'+':'')+fmt(dl)}</small></div></div>`; }).join('');
     return `<p class="label">${P[d].dow} · ${P[d].title}</p><div class="list">${rows}</div>`; }).join('');
-  $('view').innerHTML=`<section class="hero"><span class="big" aria-hidden="true">W${w}</span><p class="eyebrow">Progress</p><h2>Week ${w}</h2><p class="focus">Top set per week. White dot is the latest.</p></section>
+  $('view').innerHTML=`<section class="hero"><span class="big" aria-hidden="true">W${w}</span><p class="eyebrow">Progress</p><h2>Week ${w}</h2><p class="focus">Top set per week. Tap any exercise for its full history.</p></section>
     <div class="tiles"><div class="tile"><b>${sets}<small>/${tot}</small></b><span>Sets this week</span></div><div class="tile"><b>${sess}<small>/4</small></b><span>Sessions done</span></div>
     <div class="tile"><b>${Math.round(vol).toLocaleString()}</b><span>Kg lifted (weight × reps)</span></div><div class="tile hot"><b>${prs}</b><span>PR sets</span></div></div>${groups}`; }
 function renderSettings(){ $('view').innerHTML=`<section class="hero"><span class="big" aria-hidden="true">16</span><p class="eyebrow">The block</p><h2>Full Body 16</h2><p class="focus">Four weeks at 16 reps, a deload, then three weeks of strength with the same exercises. Plyos and holds stay as they are.</p></section>
@@ -748,7 +794,7 @@ $('days').addEventListener('click',e=>{ const b=e.target.closest('[data-day]'); 
 $('tabbar').addEventListener('click',e=>{ const b=e.target.closest('[data-tab]'); if(!b) return; S.tab=b.dataset.tab; renderAll(); window.scrollTo({top:0}); });
 const view=$('view');
 view.addEventListener('toggle',e=>{ if(e.target.id==='notesbox') S.notesOpen=e.target.open; },true);
-['pointerdown','mousedown'].forEach(t=>view.addEventListener(t,e=>{ if(e.target.closest('.chk,.fat,.dp,.unit button,.lnk,.seg button,.sw')) e.preventDefault(); }));
+['pointerdown','mousedown'].forEach(t=>view.addEventListener(t,e=>{ if(e.target.closest('.chk,.fat,.dp,.hbtn,.unit button,.lnk,.seg button,.sw')) e.preventDefault(); }));
 view.addEventListener('input',e=>{ const t=e.target; if(t.dataset.note){ const W=D.weeks[S.week]; W.notes=W.notes||{}; const v=t.value; if(v.trim()) W.notes[t.dataset.note]=v; else delete W.notes[t.dataset.note]; persist('w'+S.week); grow(t); return; } if(t.dataset.x){ extra(S.week,S.day)[t.dataset.x]=t.value.trim(); persist('w'+S.week); return; } if(!t.dataset.f) return; getLog(S.week,exOf(t.dataset.ex))[+t.dataset.i][t.dataset.f]=t.value.trim(); persist('w'+S.week); });
 view.addEventListener('change',e=>{ if(e.target.dataset.note){ refreshNotes(); const b=view.querySelector(`[data-act=note][data-ex^="${e.target.dataset.note}"]`); if(b) b.classList.toggle('has',!!e.target.value.trim()); return; } if(e.target.id==='restoreFile'){ const f=e.target.files&&e.target.files[0]; if(f) readRestore(f); e.target.value=''; return; } if(e.target.id==='startDate'&&e.target.value){ D.meta.start=e.target.value; persist('meta'); S.week=weekFromStart(); renderAll(); toast('Start date saved'); } });
 view.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.dataset.f){ e.preventDefault(); const ins=[...view.querySelectorAll('input[data-f]')], i=ins.indexOf(e.target); ins[i+1]?ins[i+1].focus():e.target.blur(); } });
@@ -782,7 +828,9 @@ view.addEventListener('click',e=>{ const a=e.target.closest('[data-act]'); if(!a
       <div class="swlist">${(ALT[bid]||[]).map(n=>`<button type="button" class="btn ${cur===n?'primary':''}" data-sheet="swap" data-ex="${bid}" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>
       <div class="swcustom"><label class="field"><input id="swapCustom" autocomplete="off" placeholder="Or type any exercise" enterkeyhint="done"></label><button type="button" class="btn primary" data-sheet="swapc" data-ex="${bid}">Use</button></div>
       ${cur?`<button type="button" class="btn danger" data-sheet="unswap" data-ex="${bid}">Restore ${esc(base.name)}</button>`:''}<button type="button" class="btn" data-sheet="x">Cancel</button>`); }
+  else if(act==='tday'){ const v=a.dataset.v, x=extra(S.week,S.day); x.tennis=v; if(!v) delete x.tennis; persist('w'+S.week); buzz(10); keepPos('[data-act=tday][data-v="'+v+'"]',()=>renderTrain(true)); toast(v?`Tennis logged (${v})`:'Tennis cleared'); }
   else if(act==='deload'){ const W=D.weeks[S.week]; W.deload=!deloadOn(S.week); fitSets(S.week); persist('w'+S.week); buzz(15); keepPos('[data-act=deload]',()=>renderTrain(true)); renderDays(); phaseSub(); toast(W.deload?`Week ${S.week} is a deload`:'Deload off'); }
+  else if(act==='hist'){ sheet(histHTML(a.dataset.ex)); }
   else if(act==='backup'){ saveBackup(); }
   else if(act==='mode'||act==='pal'){ LOOK.set(act==='mode'?'mode':'palette',a.dataset.v); buzz(10); keepPos('#look',()=>{ renderSettings(); renderDays(); }); }
   else if(act==='cardio'){ const v=a.dataset.v, x=extra(S.week,S.day); if((x.type||'row')===v) return; x.type=v; persist('w'+S.week); keepPos(`[data-act="cardio"][data-v="${v}"]`,()=>{ renderTrain(true); renderDays(); }); }
@@ -795,7 +843,7 @@ view.addEventListener('click',e=>{ const a=e.target.closest('[data-act]'); if(!a
 });
 
 /* ================= SELF-UPDATE (beats GitHub Pages / Home Screen caching) ================= */
-const APP_V='v16';
+const APP_V='v17';
 document.getElementById('appv').textContent=APP_V;
 (async()=>{ try{
   const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}); if(!r.ok) return;
