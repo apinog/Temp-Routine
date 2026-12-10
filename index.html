@@ -270,6 +270,32 @@ main{position:relative;z-index:1;padding:28px 20px calc(118px + env(safe-area-in
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 
 .date::-webkit-date-and-time-value{text-align:left}
+.toolrow{flex-wrap:wrap}
+.lnk.ico{display:inline-flex;align-items:center;gap:5px}
+.lnk.has{color:var(--accent-ink)}
+.lnk.rnd{width:32px;height:32px;padding:0;display:inline-grid;place-items:center;border:1px solid var(--rim);font-size:17px;line-height:1}
+.xnote{display:block;width:100%;margin-top:12px;min-height:52px;resize:none;border-radius:16px;border:1px solid var(--rim);background:var(--well);padding:12px 14px;font:inherit;font-size:16px;line-height:1.4;color:var(--text);transition:border-color .5s var(--spring)}
+.xnote:focus{outline:none;border-color:color-mix(in srgb,var(--accent) 60%,transparent)}
+.lastnote{margin:10px 0 0;font-size:12.5px;color:var(--text2);padding:8px 12px;border-radius:14px;background:color-mix(in srgb,var(--fg) 3%,transparent)}
+.lastnote b{font-family:var(--mono);font-size:9.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+.notes{border-radius:24px;background:linear-gradient(180deg,var(--core2),var(--core));box-shadow:var(--bezel)}
+.notes summary{list-style:none;display:flex;align-items:center;gap:10px;padding:16px 18px;cursor:pointer;font-weight:600;letter-spacing:-.015em}
+.notes summary::-webkit-details-marker{display:none}
+.notes summary svg{margin-left:auto;color:var(--muted);transition:transform .6s var(--spring)}
+.notes[open] summary svg{transform:rotate(180deg)}
+.notes .nc{font-family:var(--mono);font-size:11px;font-weight:500;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent-ink)}
+.notes ul{list-style:none;margin:0;padding:0 18px 16px;display:grid;gap:10px}
+.notes li{padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--fg) 3%,transparent);border:1px solid var(--rim)}
+.notes li .nw{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.notes li b{display:block;margin-top:2px;font-size:14px;font-weight:600}
+.notes li p{margin:4px 0 0;font-size:13.5px;color:var(--text2);white-space:pre-wrap}
+.notes .empty{margin:0;padding:0 18px 16px;font-size:13px;color:var(--muted)}
+.swlist{display:grid;gap:8px}
+.swlist .btn{justify-content:flex-start;padding:0 20px}
+.swcustom{display:grid;grid-template-columns:1fr auto;gap:8px}
+.swcustom .field input{font-family:var(--body);font-size:16px;padding-right:13px}
+.swcustom .btn.primary{padding:0 22px;justify-content:center}
+.sheet{max-height:calc(100dvh - 40px);overflow-y:auto}
 .datebox{position:relative;display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 16px;border-radius:16px;border:1px solid var(--rim);background:var(--well);box-shadow:inset 0 2px 6px var(--well);color:var(--muted)}
 .datebox .dv{font-family:var(--mono);font-size:15px;font-weight:500;color:var(--text)}
 .datebox input{position:absolute;inset:0;width:100%;height:100%;opacity:0;-webkit-appearance:none;appearance:none;border:0;margin:0;padding:0;cursor:pointer}
@@ -409,7 +435,7 @@ LIFT.forEach(d=>P[d].blocks.forEach(b=>b.ex.forEach((e,i)=>{
 
 /* ================= STATE ================= */
 const LS_KEY='fullbody16-v1';
-const S={tab:'train',week:1,day:'mon',fold:{}};
+const S={tab:'train',week:1,day:'mon',fold:{},noteOpen:{},notesOpen:false};
 let D={meta:{start:DEFAULT_START,units:{}},weeks:{}};
 for(let w=1;w<=WEEKS;w++) D.weeks[w]={logs:{},extra:{}};
 function localLoad(){ try{ const o=JSON.parse(localStorage.getItem(LS_KEY)||'null'); if(!o) return false;
@@ -423,9 +449,36 @@ function getLog(w,ex){ const L=D.weeks[w].logs; L[ex.day]=L[ex.day]||{};
   if(!L[ex.day][ex.id]) L[ex.day][ex.id]=Array.from({length:ex.sets},()=>({w:'',r:'',d:false})); return L[ex.day][ex.id]; }
 function peek(w,ex){ if(w<1||w>WEEKS) return null; const L=D.weeks[w].logs[ex.day]; return L&&L[ex.id]||null; }
 function dpOn(w,id){ return !!(D.weeks[w].dp&&D.weeks[w].dp[id]); }
+const ALT={
+  plyo_jump:['Box Jump','Broad Jump','Squat Jump'], bounds:['Skater Hops','Lateral Line Hops','Lateral Box Shuffle'],
+  kb_swing:['DB Swing','Cable Pull-Through','KB Deadlift'], chinup:['Underhand Lat Pulldown','Assisted Chin-Ups','Inverted Row (underhand)'],
+  sl_wallsit:['Wall Sit','Split Squat Hold','Spanish Squat Hold'], gravedigger:['DB Goblet Squat → Press','Sumo DB Squat','KB Sumo Squat → Clean'],
+  lat_raise:['DB Lateral Raise','Lean-Away DB Lateral Raise','Machine Lateral Raise'], ab_wheel:['Barbell Rollout','Stability Ball Rollout','Long-Lever Plank'],
+  db_bench:['Incline DB Press','Machine Chest Press','Push-Ups (weighted)'], landmine_sq_press:['DB Thruster','Goblet Squat + DB Press','KB Thruster'],
+  cable_row:['One-Arm DB Row','Machine Row','Inverted Row'], cable_crunch:['Weighted Crunch','Decline Crunch','Hanging Knee Raise'],
+  dips:['Close-Grip DB Press','Bench Dips','Machine Dips'], lunge_hold:['Split Squat Hold','Wall Sit','Single-Leg Glute Bridge Hold'],
+  kb_flow:['DB Curl → Press → Tricep','Hammer Curl + Overhead DB Extension','Cable Curl + Rope Overhead'], sl_curl:['Seated Leg Curl','Swiss Ball Leg Curl','Slider Leg Curl'],
+  bb_row:['One-Arm DB Row','Seated Cable Row','T-Bar Row'], kb_clean_press:['DB Clean → Press','Landmine Clean → Press','Half-Kneeling DB Press'],
+  kb_rev_lunge:['DB Reverse Lunge','Walking Lunge','Bulgarian Split Squat'], cossack:['Lateral Lunge (DB)','Goblet Lateral Squat','Slider Lateral Lunge'],
+  copenhagen:['Side Plank','Adductor Machine','Short-Lever Copenhagen'], hanging_lr:['Captain’s Chair Knee Raise','Reverse Crunch','Lying Leg Raise'],
+  seated_curl:['Lying Leg Curl','Single-Leg Curl','Swiss Ball Leg Curl'], bayesian:['Incline DB Curl','Cable Curl','EZ-Bar Curl'],
+  oh_tri:['Overhead DB Extension','Rope Pushdown','Skull Crusher'], pullup:['Lat Pulldown','Assisted Pull-Ups','Single-Arm Lat Pulldown'],
+  wallsit_ankle:['Wall Sit','Calf Raise Hold','Spanish Squat Hold'], goblet:['DB Front Squat','Hack Squat','Bulgarian Split Squat'],
+  cable_fly:['DB Fly','Pec Deck','Incline DB Fly'], face_pull:['Band Pull-Apart','Rear Delt DB Raise','Reverse Pec Deck'],
+  sl_rdl:['DB RDL','Kickstand RDL','Cable Pull-Through'], landmine_rot:['Cable Rotational Press','Half-Kneeling Landmine Press','Med Ball Rotational Throw'],
+  calf:['Seated Calf Raise','Single-Leg DB Calf Raise','Leg Press Calf Raise']
+};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,32)||'x';
+function swapOf(w,id){ const W=D.weeks[w]; return W.swap&&W.swap[id]||''; }
+function effEx(w,base){ const n=swapOf(w,base.id); if(!n) return base;
+  return Object.assign({},base,{id:base.id+'__'+slug(n), name:n, detail:'', swapped:true, base:base.id, note:`Week-only swap for ${base.name}.`,
+    unit:/\bKB\b|kettlebell/i.test(n)?'kg':'lb', mode:base.mode==='time'||base.mode==='reps'?base.mode:'w', pulley:/cable|pulley|rope/i.test(n), noProg:base.noProg}); }
+function exOf(id){ if(EX[id]) return EX[id]; const b=EX[String(id).split('__')[0]]; return b?effEx(S.week,b):null; }
+function noteOf(w,id){ const W=D.weeks[w]; return W&&W.notes&&W.notes[id]||''; }
 function extra(w,d){ const E=D.weeks[w].extra; E[d]=E[d]||{}; return E[d]; }
 function dayStats(w,d){ const p=P[d];
-  if(p.blocks){ let t=0,n=0; p.blocks.forEach(b=>b.ex.forEach(ex=>{ const l=peek(w,ex); t+=l?l.length:ex.sets; if(l) n+=l.filter(s=>s.d).length; })); return {t,d:n}; }
+  if(p.blocks){ let t=0,n=0; p.blocks.forEach(b=>b.ex.forEach(bx=>{ const ex=effEx(w,bx), l=peek(w,ex); t+=l?l.length:ex.sets; if(l) n+=l.filter(s=>s.d).length; })); return {t,d:n}; }
   const e=D.weeks[w].extra[d]||{};
   if(p.kind==='vo2') return {t:1,d:e.done?1:0};
   if(p.kind==='tennis') return {t:1,d:e.played?1:0};
@@ -436,7 +489,7 @@ function sumReps(l){ if(!l) return null; const d=l.filter(s=>s.d); return d.leng
 function weekFromStart(){ const s=new Date(D.meta.start+'T00:00:00'), t=new Date(); t.setHours(0,0,0,0); return Math.min(WEEKS,Math.max(1,Math.floor((t-s)/864e5/7)+1)); }
 const todayKey=()=>ORDER[(new Date().getDay()+6)%7];
 const fmt=n=>{ if(n==null) return '–'; const r=Math.round(n*10)/10; return r%1===0?r.toFixed(0):r.toFixed(1); };
-function dayVolume(w,d){ let v=0; const p=P[d]; if(!p.blocks) return 0; p.blocks.forEach(b=>b.ex.forEach(ex=>{ if(ex.mode!=='w') return; const l=peek(w,ex); if(!l) return; const k=unitOf(ex)==='lb'?0.4536:1; l.forEach(s=>{ if(s.d) v+=num(s.w)*k*num(s.r); }); })); return v; }
+function dayVolume(w,d){ let v=0; const p=P[d]; if(!p.blocks) return 0; p.blocks.forEach(b=>b.ex.forEach(bx=>{ const ex=effEx(w,bx); if(ex.mode!=='w') return; const l=peek(w,ex); if(!l) return; const k=unitOf(ex)==='lb'?0.4536:1; l.forEach(s=>{ if(s.d) v+=num(s.w)*k*num(s.r); }); })); return v; }
 
 /* ================= SYNC (Claude account when available, else this phone) ================= */
 const Sync={db:null,uid:null,timers:{},busy:{},again:{}};
@@ -501,7 +554,8 @@ function cardHTML(ex){
   const fk=S.week+ex.id, collapsed = fk in S.fold ? S.fold[fk] : complete;
   const repLbl=ex.mode==='time'?'Sec':'Reps', wLbl=ex.mode==='bw'?'+'+u:u;
   let last=''; if(prev&&prev.some(s=>s.d)){ const tw=topOf(prev); last=`<span class="chip last">Last wk${hw&&tw?` · ${fmt(tw)} ${u}`:''} × ${prev.filter(s=>s.d).map(s=>(s.r||'–')+(s.f||'')).join('·')}</span>`; }
-  const chips=[prIdx.length?'<span class="chip pr">PR</span>':'',readyChip(ex),last].join('');
+  const bid=ex.base||ex.id, note=noteOf(S.week,bid), lastNote=noteOf(S.week-1,bid), showNote=note||S.noteOpen[S.week+bid];
+  const chips=[ex.swapped?'<span class="chip up">⇄ Swapped this week</span>':'',prIdx.length?'<span class="chip pr">PR</span>':'',readyChip(ex),last].join('');
   const doneN=log.filter(s=>s.d).length;
   const summary = complete ? `<div class="summary">✓ ${log.map(s=>(hw&&s.w?s.w+'×':'')+(s.r||'–')+(s.f?' '+s.f:'')).join('  ')}${hw?' '+u:''}${ex.mode==='time'?' s':''}</div>` : `<div class="summary" style="color:var(--muted)">${doneN}/${log.length} sets done</div>`;
   const rows=log.map((s,i)=>{ const ps=prev&&prev[i];
@@ -520,17 +574,23 @@ function cardHTML(ex){
     <div class="cbody">
       <p class="note">${ex.note}</p>${chips?`<div class="chips">${chips}</div>`:''}
       <div class="sets"><div class="sr h ${hw?'':'one'}"><span>Set</span>${hw?'<span>Weight</span>':''}<span>${repLbl}</span><span style="text-align:center">Feel</span><span>Done</span></div>${rows}</div>
+      ${lastNote?`<p class="lastnote"><b>Last wk note</b> ${esc(lastNote)}</p>`:''}
+      ${showNote?`<textarea class="xnote" id="note-${bid}" data-note="${bid}" rows="2" placeholder="How did it feel? Anything to remember next week?">${esc(note)}</textarea>`:''}
       <div class="toolrow">${hw?`<div class="unit" role="group" aria-label="Units"><button type="button" data-act="unit" data-ex="${ex.id}" data-u="kg" aria-pressed="${u==='kg'}">kg</button><button type="button" data-act="unit" data-ex="${ex.id}" data-u="lb" aria-pressed="${u==='lb'}">lb</button></div>`:''}
-        <span class="sp"></span><button type="button" class="lnk" data-act="add" data-ex="${ex.id}">+ Set</button>${log.length>1?`<button type="button" class="lnk" data-act="remove" data-ex="${ex.id}">− Set</button>`:''}</div>
+        <button type="button" class="lnk ico ${note?'has':''}" data-act="note" data-ex="${ex.id}" aria-label="Note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>Note</button><button type="button" class="lnk ico ${ex.swapped?'has':''}" data-act="swap" data-ex="${ex.id}" aria-label="Swap for this week"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>Swap</button>
+        <span class="sp"></span><button type="button" class="lnk rnd" data-act="add" data-ex="${ex.id}" aria-label="Add set">+</button>${log.length>1?`<button type="button" class="lnk rnd" data-act="remove" data-ex="${ex.id}" aria-label="Remove set">−</button>`:''}</div>
     </div></article>`; }
 function blockHTML(b){ const pair=b.ex.length>1;
-  const done=b.ex.every(ex=>getLog(S.week,ex).every(s=>s.d));
+  const done=b.ex.every(bx=>getLog(S.week,effEx(S.week,bx)).every(s=>s.d));
   const type=b.type|| (pair?'Superset':'Standalone');
   const rest = b.type==='Plyometrics' ? 'Full rest, 60–90 s' : pair ? 'Alternate · 60 s after pair' : 'Rest 90 s';
-  const cards=b.ex.map(cardHTML).join('');
+  const cards=b.ex.map(bx=>cardHTML(effEx(S.week,bx))).join('');
   return `<section class="block ${rv()} ${done?'bdone':''}" id="blk-${b.id}"><div class="bhead"><span class="bl">${b.id}</span><span class="bt">${type}</span><span class="br">${rest}</span></div>${pair?`<div class="pair">${cards}</div>`:cards}</section>`; }
+function notesHTML(){ const p=P[S.day], items=[];
+  for(let w=S.week;w>=1;w--) p.blocks.forEach(b=>b.ex.forEach(bx=>{ const n=noteOf(w,bx.id); if(n){ const e=effEx(w,bx); items.push(`<li><span class="nw">W${w} · ${bx.tag}</span><b>${esc(e.name)}</b><p>${esc(n)}</p></li>`); } }));
+  return `<details class="notes" id="notesbox" ${S.notesOpen?'open':''}><summary><span>Notes</span><span class="nc">${items.length}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>${items.length?`<ul>${items.join('')}</ul>`:'<p class="empty">No notes yet for this day. Tap “Note” on any exercise.</p>'}</details>`; }
 function liftHTML(){ const p=P[S.day]; const note = S.day==='sat' ? '<p class="dnote">After Friday tennis: if the match was long, drop Block D. Never cut A or B.</p>' : S.day==='thu' ? '<p class="dnote">Tennis tomorrow: keep the legs crisp, not cooked.</p>' : '';
-  return heroHTML()+phaseHTML()+note+p.blocks.map(blockHTML).join('')+
+  return heroHTML()+phaseHTML()+note+p.blocks.map(blockHTML).join('')+notesHTML()+
     `<div class="actions ${rv()}"><button type="button" class="btn" data-act="copy">Copy session</button><button type="button" class="btn primary" data-act="finish">Finish session<span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span></button></div>`; }
 function checkRow(id,t,d,m,on){ return `<button type="button" class="check-row ${on?'done':''}" data-act="xcheck" data-k="${id}" aria-pressed="${!!on}"><div><span class="m">${m}</span><h4>${t}</h4>${d?`<p>${d}</p>`:''}</div><span class="chk">${CHECK}</span></button>`; }
 function otherHTML(){ const p=P[S.day], e=extra(S.week,S.day); let b='';
@@ -583,7 +643,10 @@ function renderSettings(){ $('view').innerHTML=`<section class="hero"><span clas
     <li><b>dp</b> on cable exercises marks the week you used the double pulley.</li>
     <li>Tap the + next to a set to mark how it felt: 💀 hard, ☠️ brutal.</li>
     <li>Halo and oblique shift live on Sunday as mobility.</li></ul></div>
-  <div class="panel"><h3>Saving</h3><p>${Sync.db?'Synced to your Claude account.':'Logs are saved on this phone. Use the same phone and browser each session.'}</p>
+  <div class="panel" id="backup"><h3>Backup</h3><p>${backupLine()}</p>
+    <div class="actions"><button type="button" class="btn primary" data-act="backup">Save backup<span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span></button><label class="btn" for="restoreFile">Restore</label></div>
+    <input type="file" id="restoreFile" accept="application/json,.json" hidden></div>
+  <div class="panel"><h3>Saving</h3><p>${Sync.db?'Synced to your Claude account.':'Logs are saved on this phone and the app works offline. Save a backup now and then so nothing is lost if Safari clears its data.'}</p>
     <button type="button" class="btn danger" data-act="reset">Clear week ${S.week}</button></div>`; }
 function renderAll(){ document.querySelectorAll('#tabbar button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===S.tab));
   renderWeeks(); renderDays(); if(S.tab==='train') renderTrain(); else if(S.tab==='progress') renderProgress(); else renderSettings(); reveal(); }
@@ -598,20 +661,48 @@ function reveal(){ const els=[...document.querySelectorAll('#view .rv:not(.in), 
 function keepPos(anchorSel,fn){ const el=document.querySelector(anchorSel), top=el?el.getBoundingClientRect().top:null; fn();
   if(top==null) return; const n=document.querySelector(anchorSel); if(!n) return; const d=n.getBoundingClientRect().top-top; if(Math.abs(d)>0.5) window.scrollBy(0,d); }
 function blurIn(sel){ const a=document.activeElement, c=document.querySelector(sel); if(a&&c&&c.contains(a)) a.blur(); }
+function grow(t){ t.style.height='auto'; t.style.height=Math.min(t.scrollHeight+2,220)+'px'; }
+function refreshNotes(){ const d=$('notesbox'); if(!d) return; S.notesOpen=d.open; swap('notesbox',notesHTML()); }
 function updateHero(){ swap('hero',heroHTML()); renderDays(); }
 function refreshBlock(ex){ const b=P[ex.day].blocks.find(x=>x.id===ex.block); blurIn('#blk-'+b.id);
   keepPos('#card-'+ex.id,()=>{ swap('blk-'+b.id,blockHTML(b)); updateHero(); }); }
 
+function backupLine(){ const t=D.meta.lastBackup; if(!t) return 'No backup yet. Saves every log, note and setting to one file you can keep in Files or iCloud.';
+  const d=Math.floor((Date.now()-t)/864e5); return `Last backup ${d<1?'today':d===1?'yesterday':d+' days ago'} (${new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'})}).${d>=14?' <b style="color:var(--accent-ink)">Time for a fresh one.</b>':''}`; }
+async function saveBackup(){
+  const stamp=new Date().toISOString().slice(0,10), name=`fullbody16-backup-${stamp}.json`;
+  const json=JSON.stringify({app:'fullbody16',version:APP_V,exported:new Date().toISOString(),data:D,look:LOOK.get()},null,1);
+  const blob=new Blob([json],{type:'application/json'});
+  const done=()=>{ D.meta.lastBackup=Date.now(); persist('meta'); if(S.tab==='settings') keepPos('#backup',renderSettings); toast('Backup saved'); };
+  try{ const file=new File([blob],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:'Full Body 16 backup'}); return done(); } }
+  catch(e){ if(e&&e.name==='AbortError') return; }
+  const u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); done(); }
+let PENDING=null;
+function readRestore(file){ const r=new FileReader(); r.onload=()=>{ try{ const o=JSON.parse(r.result); if(!o||o.app!=='fullbody16'||!o.data||!o.data.weeks) throw 0; PENDING=o;
+    const n=Object.values(o.data.weeks).reduce((a,w)=>a+Object.values(w.logs||{}).reduce((b,d)=>b+Object.values(d).reduce((c,l)=>c+l.filter(x=>x.d).length,0),0),0);
+    sheet(`<h3>Restore backup?</h3><p>From ${new Date(o.exported).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} · ${n} logged sets. This replaces everything currently in the app.</p><div class="actions"><button type="button" class="btn" data-sheet="x">Cancel</button><button type="button" class="btn danger" data-sheet="restore">Replace</button></div>`);
+  }catch(e){ toast('That file isn’t a Full Body 16 backup'); } }; r.readAsText(file); }
 function buzz(p){ try{ navigator.vibrate&&navigator.vibrate(p); }catch(e){} }
 
 /* ================= UI helpers ================= */
 let tt; function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),1800); }
 function sheet(h){ $('sheetBody').innerHTML=h; $('sheet').hidden=false; }
+function applySwap(id,name){ const W=D.weeks[S.week]; W.swap=W.swap||{}; if(name) W.swap[id]=name; else delete W.swap[id]; persist('w'+S.week);
+  const b=EX[id].block; Object.keys(S.fold).forEach(k=>{ if(k.startsWith(S.week+id)) delete S.fold[k]; });
+  keepPos('#blk-'+b,()=>{ swap('blk-'+b,blockHTML(P[S.day].blocks.find(x=>x.id===b))); updateHero(); refreshNotes(); }); toast(name?`Swapped to ${name} for week ${S.week}`:'Original exercise restored'); }
 $('sheet').addEventListener('click',e=>{ if(e.target.id==='sheet') $('sheet').hidden=true; const a=e.target.closest('[data-sheet]'); if(!a) return;
+  if(a.dataset.sheet==='swap'){ applySwap(a.dataset.ex,a.dataset.v); }
+  if(a.dataset.sheet==='swapc'){ const v=($('swapCustom').value||'').trim(); if(!v){ $('swapCustom').focus(); return; } applySwap(a.dataset.ex,v); }
+  if(a.dataset.sheet==='unswap'){ applySwap(a.dataset.ex,''); }
+  if(a.dataset.sheet==='restore'&&PENDING){ const o=PENDING; PENDING=null; D={meta:Object.assign({start:DEFAULT_START,units:{}},o.data.meta||{}),weeks:{}};
+    for(let w=1;w<=WEEKS;w++) D.weeks[w]=Object.assign({logs:{},extra:{}},(o.data.weeks||{})[w]||{});
+    if(o.look){ LOOK.set('mode',o.look.mode||'dark'); LOOK.set('palette',o.look.palette||'ember'); }
+    localSave(); if(Sync.db){ ['meta',...Array.from({length:WEEKS},(_,i)=>'w'+(i+1))].forEach(id=>flush(id)); } S.week=weekFromStart(); renderAll(); toast('Backup restored'); }
   if(a.dataset.sheet==='reset'){ D.weeks[S.week]={logs:{},extra:{}}; persist('w'+S.week); renderAll(); toast(`Week ${S.week} cleared`); }
   $('sheet').hidden=true; });
 function sessionText(){ const p=P[S.day], L=[`${p.title} · Week ${S.week}`];
-  p.blocks.forEach(b=>b.ex.forEach(ex=>{ const l=peek(S.week,ex); if(!l||!l.some(s=>s.d)) return;
+  p.blocks.forEach(b=>b.ex.forEach(bx=>{ const ex=effEx(S.week,bx), l=peek(S.week,ex); if(!l||!l.some(s=>s.d)) return;
     L.push(`${ex.tag} ${ex.name}${ex.pulley&&dpOn(S.week,ex.id)?' (dp)':''}: ${l.filter(s=>s.d).map(s=>(hasW(ex)?`${s.w||(ex.mode==='bw'?'BW':'0')}×${s.r}`:`${s.r}${ex.mode==='time'?'s':''}`)+(s.f?' '+s.f:'')).join(', ')}${hasW(ex)?' '+unitOf(ex):''}`); }));
   return L.join('\n'); }
 
@@ -620,11 +711,12 @@ $('weeks').addEventListener('click',e=>{ const b=e.target.closest('[data-week]')
 $('days').addEventListener('click',e=>{ const b=e.target.closest('[data-day]'); if(!b) return; S.day=b.dataset.day; S.tab='train'; renderAll(); window.scrollTo({top:0,behavior:'smooth'}); });
 $('tabbar').addEventListener('click',e=>{ const b=e.target.closest('[data-tab]'); if(!b) return; S.tab=b.dataset.tab; renderAll(); window.scrollTo({top:0}); });
 const view=$('view');
+view.addEventListener('toggle',e=>{ if(e.target.id==='notesbox') S.notesOpen=e.target.open; },true);
 ['pointerdown','mousedown'].forEach(t=>view.addEventListener(t,e=>{ if(e.target.closest('.chk,.fat,.dp,.unit button,.lnk,.seg button,.sw')) e.preventDefault(); }));
-view.addEventListener('input',e=>{ const t=e.target; if(t.dataset.x){ extra(S.week,S.day)[t.dataset.x]=t.value.trim(); persist('w'+S.week); return; } if(!t.dataset.f) return; getLog(S.week,EX[t.dataset.ex])[+t.dataset.i][t.dataset.f]=t.value.trim(); persist('w'+S.week); });
-view.addEventListener('change',e=>{ if(e.target.id==='startDate'&&e.target.value){ D.meta.start=e.target.value; persist('meta'); S.week=weekFromStart(); renderAll(); toast('Start date saved'); } });
+view.addEventListener('input',e=>{ const t=e.target; if(t.dataset.note){ const W=D.weeks[S.week]; W.notes=W.notes||{}; const v=t.value; if(v.trim()) W.notes[t.dataset.note]=v; else delete W.notes[t.dataset.note]; persist('w'+S.week); grow(t); return; } if(t.dataset.x){ extra(S.week,S.day)[t.dataset.x]=t.value.trim(); persist('w'+S.week); return; } if(!t.dataset.f) return; getLog(S.week,exOf(t.dataset.ex))[+t.dataset.i][t.dataset.f]=t.value.trim(); persist('w'+S.week); });
+view.addEventListener('change',e=>{ if(e.target.dataset.note){ refreshNotes(); const b=view.querySelector(`[data-act=note][data-ex^="${e.target.dataset.note}"]`); if(b) b.classList.toggle('has',!!e.target.value.trim()); return; } if(e.target.id==='restoreFile'){ const f=e.target.files&&e.target.files[0]; if(f) readRestore(f); e.target.value=''; return; } if(e.target.id==='startDate'&&e.target.value){ D.meta.start=e.target.value; persist('meta'); S.week=weekFromStart(); renderAll(); toast('Start date saved'); } });
 view.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.dataset.f){ e.preventDefault(); const ins=[...view.querySelectorAll('input[data-f]')], i=ins.indexOf(e.target); ins[i+1]?ins[i+1].focus():e.target.blur(); } });
-view.addEventListener('click',e=>{ const a=e.target.closest('[data-act]'); if(!a) return; const act=a.dataset.act, ex=a.dataset.ex&&EX[a.dataset.ex];
+view.addEventListener('click',e=>{ const a=e.target.closest('[data-act]'); if(!a) return; const act=a.dataset.act, ex=a.dataset.ex&&exOf(a.dataset.ex);
   if(act==='toggle'){ const k=S.week+ex.id, card=$('card-'+ex.id); S.fold[k]=!card.classList.contains('collapsed'); refreshBlock(ex); }
   else if(act==='check'){ const log=getLog(S.week,ex), i=+a.dataset.i, s=log[i], prev=peek(S.week-1,ex), ps=prev&&prev[i]; s.d=!s.d;
     if(s.d){ if(hasW(ex)&&s.w===''){ if(i>0&&log[i-1].w!=='') s.w=log[i-1].w; else if(ps&&ps.w!=='') s.w=ps.w; } if(s.r==='') s.r=String(ps&&ps.r!==''?ps.r:ex.target); buzz(18);
@@ -647,6 +739,14 @@ view.addEventListener('click',e=>{ const a=e.target.closest('[data-act]'); if(!a
   else if(act==='add'){ const l=getLog(S.week,ex), last=l[l.length-1]; l.push({w:last?last.w:'',r:'',d:false}); persist('w'+S.week); refreshBlock(ex); }
   else if(act==='remove'){ const l=getLog(S.week,ex); if(l.length>1){ l.pop(); persist('w'+S.week); refreshBlock(ex); } }
   else if(act==='xcheck'){ const k=a.dataset.k, x=extra(S.week,S.day); x[k]=!x[k]; buzz(18); persist('w'+S.week); keepPos(`[data-k="${k}"]`,()=>{ renderTrain(true); renderDays(); }); }
+  else if(act==='note'){ const bid=ex.base||ex.id, k=S.week+bid; S.noteOpen[k]=noteOf(S.week,bid)?true:!S.noteOpen[k]; refreshBlock(ex);
+    const ta=$('note-'+bid); if(ta){ grow(ta); ta.focus({preventScroll:true}); } }
+  else if(act==='swap'){ const bid=ex.base||ex.id, base=EX[bid], cur=swapOf(S.week,bid);
+    sheet(`<h3>Swap for this week</h3><p>Replaces <b>${esc(base.name)}</b> in week ${S.week} only, with its own log. Next week goes back to normal.</p>
+      <div class="swlist">${(ALT[bid]||[]).map(n=>`<button type="button" class="btn ${cur===n?'primary':''}" data-sheet="swap" data-ex="${bid}" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+      <div class="swcustom"><label class="field"><input id="swapCustom" autocomplete="off" placeholder="Or type any exercise" enterkeyhint="done"></label><button type="button" class="btn primary" data-sheet="swapc" data-ex="${bid}">Use</button></div>
+      ${cur?`<button type="button" class="btn danger" data-sheet="unswap" data-ex="${bid}">Restore ${esc(base.name)}</button>`:''}<button type="button" class="btn" data-sheet="x">Cancel</button>`); }
+  else if(act==='backup'){ saveBackup(); }
   else if(act==='mode'||act==='pal'){ LOOK.set(act==='mode'?'mode':'palette',a.dataset.v); buzz(10); keepPos('#look',()=>{ renderSettings(); renderDays(); }); }
   else if(act==='cardio'){ const v=a.dataset.v, x=extra(S.week,S.day); if((x.type||'row')===v) return; x.type=v; persist('w'+S.week); keepPos(`[data-act="cardio"][data-v="${v}"]`,()=>{ renderTrain(true); renderDays(); }); }
   else if(act==='wint'){ const v=a.dataset.v, x=extra(S.week,S.day); x.wint=x.wint===v?'':v; persist('w'+S.week); keepPos(`[data-act="wint"][data-v="${v}"]`,()=>renderTrain(true)); }
@@ -658,7 +758,7 @@ view.addEventListener('click',e=>{ const a=e.target.closest('[data-act]'); if(!a
 });
 
 /* ================= SELF-UPDATE (beats GitHub Pages / Home Screen caching) ================= */
-const APP_V='v13';
+const APP_V='v14';
 document.getElementById('appv').textContent=APP_V;
 (async()=>{ try{
   const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}); if(!r.ok) return;
@@ -666,6 +766,9 @@ document.getElementById('appv').textContent=APP_V;
   const k='upd-'+m[1]; if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,'1');
   location.replace(location.pathname+'?v='+m[1]);
 }catch(e){} })();
+
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist(); }catch(e){}
 
 /* ================= BOOT ================= */
 const had=localLoad(); S.week=weekFromStart(); S.day=todayKey(); renderAll(); initSync(had);
