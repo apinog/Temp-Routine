@@ -203,6 +203,13 @@ main{position:relative;z-index:1;padding:28px 20px calc(118px + env(safe-area-in
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:99px;background:rgba(255,255,255,.035);border:1px solid var(--rim)}
 .seg button{height:44px;border-radius:99px;font-weight:500;font-size:13.5px;color:var(--muted);transition:all .5s var(--spring)}
 .seg button[aria-pressed="true"]{background:var(--text);color:var(--bg)}
+.seg4{grid-template-columns:repeat(4,1fr)}
+.seg4 button{font-size:12.5px}
+.csess{gap:14px}
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cfield{display:grid;gap:6px}
+.clbl{font-family:var(--mono);font-size:9.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding-left:4px}
+.cfield .field input{padding-right:40px;font-size:17px}
 .label{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:4px 4px -10px}
 
 .tiles{display:grid;grid-template-columns:1.3fr 1fr;gap:18px}
@@ -258,7 +265,7 @@ main{position:relative;z-index:1;padding:28px 20px calc(118px + env(safe-area-in
 <body>
 <header class="top">
   <div class="brand">
-    <div class="mark"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#17171A"/><circle cx="256" cy="256" r="172" fill="none" stroke="#2A2A30" stroke-width="40"/><circle cx="256" cy="256" r="172" fill="none" stroke="#FF6A3D" stroke-width="40" stroke-linecap="round" stroke-dasharray="810 1081" transform="rotate(-90 256 256)"/><g fill="#F3F0EA"><rect x="150" y="240" width="212" height="32" rx="10"/><rect x="166" y="190" width="36" height="132" rx="12"/><rect x="126" y="212" width="32" height="88" rx="11"/><rect x="310" y="190" width="36" height="132" rx="12"/><rect x="354" y="212" width="32" height="88" rx="11"/></g></svg><div><h1>Full Body <b>16</b></h1><span class="sub" id="subline">4 days · 16 reps · v9</span></div></div>
+    <div class="mark"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#17171A"/><circle cx="256" cy="256" r="172" fill="none" stroke="#2A2A30" stroke-width="40"/><circle cx="256" cy="256" r="172" fill="none" stroke="#FF6A3D" stroke-width="40" stroke-linecap="round" stroke-dasharray="810 1081" transform="rotate(-90 256 256)"/><g fill="#F3F0EA"><rect x="150" y="240" width="212" height="32" rx="10"/><rect x="166" y="190" width="36" height="132" rx="12"/><rect x="126" y="212" width="32" height="88" rx="11"/><rect x="310" y="190" width="36" height="132" rx="12"/><rect x="354" y="212" width="32" height="88" rx="11"/></g></svg><div><h1>Full Body <b>16</b></h1><span class="sub" id="subline">4 days · 16 reps · v10</span></div></div>
     <span class="sync" id="sync" data-s="device"><i></i><span id="syncTxt">On this phone</span></span>
   </div>
   <div class="weeks" id="weeks" role="group" aria-label="Week"></div>
@@ -311,7 +318,7 @@ const P = {
       {id:'kb_flow', name:'KB Curl → Front Press → OH Tricep', per:'8/side', mode:'w', unit:'kg', note:'One continuous movement per rep.'},
       {id:'sl_curl', name:'Single-Leg Curl', per:'per side', mode:'w', unit:'lb', note:'Slow eccentric. Right leg focus.'}]}
   ]},
-  wed:{dow:'Wed', num:'03', title:'VO2 Max', focus:'4 × 4 rowing intervals', mins:'~40 min', kind:'vo2'},
+  wed:{dow:'Wed', num:'03', title:'Cardio', focus:'Row by default. Swap for tennis, spinning or a run.', mins:'~40 min', kind:'vo2'},
   thu:{dow:'Thu', num:'04', title:'Athletic & Arms', focus:'Barbell row, KB athletic work, then arms. Legs stay light for tennis.', mins:'~45–50 min', blocks:[
     {id:'A', ex:[{id:'bb_row', name:'Barbell Row', mode:'w', unit:'lb', inc:'c', note:'Brace hard, no low-back rounding.'}]},
     {id:'B', ex:[
@@ -344,6 +351,12 @@ const P = {
   sun:{dow:'Sun', num:'07', title:'Recovery', focus:'Zone 2 + mobility', mins:'30–40 min', kind:'recovery'}
 };
 
+const CARDIO = {
+  row:{name:'Row', dist:'m', hr:true, tip:'Default: 4 × 4 at ~80% max HR, 4 min easy between. Log the whole session.', ph:{min:'40',dist:'8000',hr:'150'}},
+  tennis:{name:'Tennis', dist:'', hr:true, tip:'Played instead of cardio. Counts as today’s conditioning.', ph:{min:'90',hr:'140'}},
+  spin:{name:'Spinning', dist:'km', hr:true, tip:'Class or bike intervals. Log the full session.', ph:{min:'45',dist:'20',hr:'145'}},
+  run:{name:'Running', dist:'km', hr:true, tip:'Easy-to-moderate unless it’s an interval day.', ph:{min:'35',dist:'6',hr:'155'}}
+};
 const RECOVERY = [
   {id:'tissue', t:'Tissue + prep', d:'Foam roll quads & adductors, T-spine extensions, band pull-aparts', m:'5–7 MIN'},
   {id:'hips', t:'Hips & adductors', d:'KB shin-box rotation, Cossack rock-back, couch stretch', m:'10–12 MIN'},
@@ -380,7 +393,7 @@ function extra(w,d){ const E=D.weeks[w].extra; E[d]=E[d]||{}; return E[d]; }
 function dayStats(w,d){ const p=P[d];
   if(p.blocks){ let t=0,n=0; p.blocks.forEach(b=>b.ex.forEach(ex=>{ const l=peek(w,ex); t+=l?l.length:ex.sets; if(l) n+=l.filter(s=>s.d).length; })); return {t,d:n}; }
   const e=D.weeks[w].extra[d]||{};
-  if(p.kind==='vo2') return {t:4,d:[0,1,2,3].filter(i=>e['i'+i]).length};
+  if(p.kind==='vo2') return {t:1,d:e.done?1:0};
   if(p.kind==='tennis') return {t:1,d:e.played?1:0};
   return {t:RECOVERY.length,d:RECOVERY.filter(r=>e[r.id]).length}; }
 function bestBefore(ex,w){ let b=0; for(let k=1;k<w;k++){ const l=peek(k,ex); if(l) l.forEach(s=>{ if(s.d) b=Math.max(b,num(s.w)); }); } return b; }
@@ -487,7 +500,13 @@ function liftHTML(){ const p=P[S.day]; const note = S.day==='sat' ? '<p class="d
     `<div class="actions ${rv()}"><button type="button" class="btn" data-act="copy">Copy session</button><button type="button" class="btn primary" data-act="finish">Finish session<span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span></button></div>`; }
 function checkRow(id,t,d,m,on){ return `<button type="button" class="check-row ${on?'done':''}" data-act="xcheck" data-k="${id}" aria-pressed="${!!on}"><div><span class="m">${m}</span><h4>${t}</h4>${d?`<p>${d}</p>`:''}</div><span class="chk">${CHECK}</span></button>`; }
 function otherHTML(){ const p=P[S.day], e=extra(S.week,S.day); let b='';
-  if(p.kind==='vo2') b=`<div class="phase"><b>Rower</b><p>4 min at ~80% max HR, then 4 min easy. Long strokes, braced back.</p></div><p class="label">Intervals</p><div class="list">${[0,1,2,3].map(i=>checkRow('i'+i,`Interval ${i+1}`,'4 min hard · 4 min easy',`ROUND ${i+1} OF 4`,e['i'+i])).join('')}</div>`;
+  if(p.kind==='vo2'){ const ty=e.type||'row', c=CARDIO[ty];
+    const fld=(k,lbl,unit,mode)=>`<div class="cfield"><span class="clbl">${lbl}</span><label class="field"><input id="x-${k}" inputmode="${mode||'numeric'}" autocomplete="off" aria-label="${lbl}" data-x="${k}" value="${e[k]||''}" placeholder="${c.ph[k]||''}"><small>${unit}</small></label></div>`;
+    b=`<p class="label">Activity</p><div class="seg seg4" role="group" aria-label="Cardio type">${Object.entries(CARDIO).map(([k,v])=>`<button type="button" data-act="cardio" data-v="${k}" aria-pressed="${ty===k}">${v.name}</button>`).join('')}</div>
+    <div class="phase"><b>${c.name}</b><p>${c.tip}</p></div>
+    <div class="panel csess"><div class="cgrid">${fld('min','Duration','min')}${c.dist?fld('dist','Distance',c.dist,'decimal'):''}${c.hr?fld('hr','Avg HR','bpm'):''}</div>
+    ${ty==='tennis'?`<p class="label" style="margin:2px 0 0">Intensity</p><div class="seg" role="group" aria-label="Intensity">${['Light','Moderate','Hard'].map(x=>`<button type="button" data-act="wint" data-v="${x}" aria-pressed="${e.wint===x}">${x}</button>`).join('')}</div>`:''}
+    </div><div class="list">${checkRow('done','Session done',c.name+(e.min?' · '+e.min+' min':''),'WEDNESDAY CARDIO',e.done)}</div>`; }
   else if(p.kind==='tennis') b=`<div class="list">${checkRow('played','Played today','Fixed Friday session','SESSION',e.played)}</div><p class="label">Intensity</p>
     <div class="seg" role="group" aria-label="Intensity">${['Light','Moderate','Hard'].map(x=>`<button type="button" data-act="intensity" data-v="${x}" aria-pressed="${e.intensity===x}">${x}</button>`).join('')}</div>
     ${e.intensity==='Hard'?`<div class="phase"><b>Saturday</b><p>Hard session logged. Tomorrow, drop Block D. Keep the pull-ups and goblet squat.</p></div>`:''}`;
@@ -563,8 +582,8 @@ $('weeks').addEventListener('click',e=>{ const b=e.target.closest('[data-week]')
 $('days').addEventListener('click',e=>{ const b=e.target.closest('[data-day]'); if(!b) return; S.day=b.dataset.day; S.tab='train'; renderAll(); window.scrollTo({top:0,behavior:'smooth'}); });
 $('tabbar').addEventListener('click',e=>{ const b=e.target.closest('[data-tab]'); if(!b) return; S.tab=b.dataset.tab; renderAll(); window.scrollTo({top:0}); });
 const view=$('view');
-['pointerdown','mousedown'].forEach(t=>view.addEventListener(t,e=>{ if(e.target.closest('.chk,.fat,.dp,.unit button,.lnk')) e.preventDefault(); }));
-view.addEventListener('input',e=>{ const t=e.target; if(!t.dataset.f) return; getLog(S.week,EX[t.dataset.ex])[+t.dataset.i][t.dataset.f]=t.value.trim(); persist('w'+S.week); });
+['pointerdown','mousedown'].forEach(t=>view.addEventListener(t,e=>{ if(e.target.closest('.chk,.fat,.dp,.unit button,.lnk,.seg button')) e.preventDefault(); }));
+view.addEventListener('input',e=>{ const t=e.target; if(t.dataset.x){ extra(S.week,S.day)[t.dataset.x]=t.value.trim(); persist('w'+S.week); return; } if(!t.dataset.f) return; getLog(S.week,EX[t.dataset.ex])[+t.dataset.i][t.dataset.f]=t.value.trim(); persist('w'+S.week); });
 view.addEventListener('change',e=>{ if(e.target.id==='startDate'&&e.target.value){ D.meta.start=e.target.value; persist('meta'); S.week=weekFromStart(); renderAll(); toast('Start date saved'); } });
 view.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.dataset.f){ e.preventDefault(); const ins=[...view.querySelectorAll('input[data-f]')], i=ins.indexOf(e.target); ins[i+1]?ins[i+1].focus():e.target.blur(); } });
 view.addEventListener('click',e=>{ const a=e.target.closest('[data-act]'); if(!a) return; const act=a.dataset.act, ex=a.dataset.ex&&EX[a.dataset.ex];
@@ -590,6 +609,8 @@ view.addEventListener('click',e=>{ const a=e.target.closest('[data-act]'); if(!a
   else if(act==='add'){ const l=getLog(S.week,ex), last=l[l.length-1]; l.push({w:last?last.w:'',r:'',d:false}); persist('w'+S.week); refreshBlock(ex); }
   else if(act==='remove'){ const l=getLog(S.week,ex); if(l.length>1){ l.pop(); persist('w'+S.week); refreshBlock(ex); } }
   else if(act==='xcheck'){ const k=a.dataset.k, x=extra(S.week,S.day); x[k]=!x[k]; buzz(18); persist('w'+S.week); keepPos(`[data-k="${k}"]`,()=>{ renderTrain(true); renderDays(); }); }
+  else if(act==='cardio'){ const v=a.dataset.v, x=extra(S.week,S.day); if((x.type||'row')===v) return; x.type=v; persist('w'+S.week); keepPos(`[data-act="cardio"][data-v="${v}"]`,()=>{ renderTrain(true); renderDays(); }); }
+  else if(act==='wint'){ const v=a.dataset.v, x=extra(S.week,S.day); x.wint=x.wint===v?'':v; persist('w'+S.week); keepPos(`[data-act="wint"][data-v="${v}"]`,()=>renderTrain(true)); }
   else if(act==='intensity'){ const v=a.dataset.v, x=extra(S.week,S.day); x.intensity=x.intensity===v?'':v; persist('w'+S.week); keepPos(`[data-v="${v}"]`,()=>renderTrain(true)); }
   else if(act==='copy'){ try{ navigator.clipboard.writeText(sessionText()).then(()=>toast('Session copied'),()=>toast('Copy blocked here')); }catch(err){ toast('Copy blocked here'); } }
   else if(act==='finish'){ const st=dayStats(S.week,S.day); 
