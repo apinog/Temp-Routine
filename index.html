@@ -270,7 +270,9 @@ main{position:relative;z-index:1;padding:28px 20px calc(118px + env(safe-area-in
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 
 .date::-webkit-date-and-time-value{text-align:left}
-.toolrow{flex-wrap:wrap}
+.toolrow{flex-wrap:nowrap;gap:4px}
+.toolrow .lnk.ico{padding:6px 8px}
+.topscrim{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 8px);z-index:19;background:var(--bg);pointer-events:none}
 .dtoggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:-12px;padding:12px 16px;border-radius:22px;border:1px solid var(--rim);background:color-mix(in srgb,var(--fg) 2.5%,transparent);text-align:left;transition:background .5s var(--spring)}
 .dtoggle b{display:block;font-size:14px;font-weight:600;letter-spacing:-.01em}
 .dtoggle small{display:block;font-size:12px;color:var(--muted)}
@@ -329,6 +331,7 @@ window.LOOK=(function(){ var L={mode:'dark',palette:'ember'}; try{ Object.assign
 
 </head>
 <body>
+<div class="topscrim" aria-hidden="true"></div>
 <header class="top">
   <div class="brand">
     <div class="mark"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" style="fill:var(--core2)"/><circle cx="256" cy="256" r="172" fill="none" style="stroke:var(--track)" stroke-width="40"/><circle cx="256" cy="256" r="172" fill="none" style="stroke:var(--accent)" stroke-width="40" stroke-linecap="round" stroke-dasharray="810 1081" transform="rotate(-90 256 256)"/><g style="fill:var(--text)"><rect x="150" y="240" width="212" height="32" rx="10"/><rect x="166" y="190" width="36" height="132" rx="12"/><rect x="126" y="212" width="32" height="88" rx="11"/><rect x="310" y="190" width="36" height="132" rx="12"/><rect x="354" y="212" width="32" height="88" rx="11"/></g></svg><div><h1>Full Body <b>16</b></h1><span class="sub" id="subline"><span id="phasev">4 days · 16 reps</span> · <span id="appv"></span></span></div></div>
@@ -608,7 +611,7 @@ function cardHTML(ex){
       ${showNote?`<textarea class="xnote" id="note-${bid}" data-note="${bid}" rows="2" placeholder="How did it feel? Anything to remember next week?">${esc(note)}</textarea>`:''}
       <div class="toolrow">${hw?`<div class="unit" role="group" aria-label="Units"><button type="button" data-act="unit" data-ex="${ex.id}" data-u="kg" aria-pressed="${u==='kg'}">kg</button><button type="button" data-act="unit" data-ex="${ex.id}" data-u="lb" aria-pressed="${u==='lb'}">lb</button></div>`:''}
         <button type="button" class="lnk ico ${note?'has':''}" data-act="note" data-ex="${ex.id}" aria-label="Note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>Note</button><button type="button" class="lnk ico ${ex.swapped?'has':''}" data-act="swap" data-ex="${ex.id}" aria-label="Swap for this week"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>Swap</button>
-        <span class="sp"></span><button type="button" class="lnk rnd" data-act="add" data-ex="${ex.id}" aria-label="Add set">+</button>${log.length>1?`<button type="button" class="lnk rnd" data-act="remove" data-ex="${ex.id}" aria-label="Remove set">−</button>`:''}</div>
+        <span class="sp"></span><button type="button" class="lnk rnd" data-act="add" data-ex="${ex.id}" aria-label="Add set">+</button>${log.length>T(ex,S.week).sets?`<button type="button" class="lnk rnd" data-act="remove" data-ex="${ex.id}" aria-label="Remove set">−</button>`:''}</div>
     </div></article>`; }
 function blockHTML(b){ const pair=b.ex.length>1;
   const done=b.ex.every(bx=>getLog(S.week,effEx(S.week,bx)).every(s=>s.d));
@@ -792,7 +795,7 @@ view.addEventListener('click',e=>{ const a=e.target.closest('[data-act]'); if(!a
 });
 
 /* ================= SELF-UPDATE (beats GitHub Pages / Home Screen caching) ================= */
-const APP_V='v15';
+const APP_V='v16';
 document.getElementById('appv').textContent=APP_V;
 (async()=>{ try{
   const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}); if(!r.ok) return;
